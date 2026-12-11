@@ -39,7 +39,7 @@ The seeds create `admin@blackbook.dev`, `owner@blackbook.dev` and `collaborator@
 
 ## MCP
 
-`POST /mcp` offers a user's universes, characters, traits, images and favorites as tools. Images are given by address, never as data.
+`POST /mcp` offers a user's universes, collaborators, characters, traits, images and favorites as tools. Images are given by address, never as data; `add_image` takes base64 data or a public address.
 
 Each machine has its own token, which belongs to a user, carries `read`, `write` or `delete`, and expires:
 

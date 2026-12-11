@@ -16,6 +16,10 @@ module BlackbookMcp
       end
     end
 
+    def collaborators(universe)
+      universe.collaborators.order(:display_name, :id).map { |user| user.slice(:display_name, :email) }
+    end
+
     def trait_counts(universe)
       counts = Trait.joins(:character).where(characters: { universe_id: universe.id }).group(:name).count
       counts.sort_by { |name, count| [-count, name] }.map { |name, count| { name: name, characters: count } }

@@ -76,21 +76,22 @@ RSpec.describe "MCP delete tools", type: :request do
   it "marks its tools as destructive, and only them" do
     tools = mcp_request("tools/list", token: token).dig("result", "tools")
 
-    expect(tools.select { |tool| tool.dig("annotations", "destructiveHint") }.pluck("name")).to match_array(calls.keys)
-    expect(tools.select { |tool| tool.dig("annotations", "readOnlyHint") }.size).to eq(8)
+    expect(tools.select { |tool| tool.dig("annotations", "destructiveHint") }.pluck("name"))
+      .to match_array(calls.keys + ["remove_collaborator"])
+    expect(tools.select { |tool| tool.dig("annotations", "readOnlyHint") }.size).to eq(9)
   end
 
   it "offers these tools and no others" do
     expect(tool_names(token)).to match_array(
       %w[list_universes get_universe list_characters get_character list_traits list_images get_image list_favorites
+         list_collaborators create_universe update_universe add_collaborator remove_collaborator add_image
          create_character update_character add_trait update_trait tag_image favorite_image unfavorite_image
          delete_character delete_trait untag_image]
     )
     described = mcp_request("tools/list", token: token).dig("result", "tools")
     fields = described.flat_map { |tool| tool.dig("inputSchema", "properties").to_h.keys }.uniq
     expect(fields).to match_array(%w[id universe_id character_id image_id character_ids name trait untagged favorites
-                                     page per_page])
-    expect(described.pluck("name").grep(/owner|collaborator|user|delete_image|universe/))
-      .to match_array(%w[list_universes get_universe])
+                                     page per_page email data url])
+    expect(described.pluck("name").grep(/owner|user|delete_image|delete_universe/)).to be_empty
   end
 end

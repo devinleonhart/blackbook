@@ -54,6 +54,26 @@ module BlackbookMcp
       present(image.reload, access)
     end
 
+    tool("add_image", :write, "Add a JPEG, PNG, GIF, WebP or AVIF image to a universe, from either base64 data " \
+                              "(the whole call is limited to 4 MB) or a public http(s) address (25 MB), and " \
+                              "optionally mark characters of the universe as appearing in it",
+         { universe_id: id, data: { type: "string" }, url: { type: "string", maxLength: 2048 },
+           character_ids: { type: "array", items: id, maxItems: 100 } },
+         required: [:universe_id]) do |input, access|
+      universe = access.universe(input[:universe_id])
+      raise Refused, "Give either data or url" unless input.key?(:data) ^ input.key?(:url)
+
+      ids = Array(input[:character_ids])
+      characters = universe.characters.where(id: ids)
+      raise Refused, "Character not found" if characters.size < ids.uniq.size
+
+      file = input.key?(:data) ? ImageSource.from_data(input[:data]) : ImageSource.from_url(input[:url])
+      image = Image.transaction do
+        universe.images.create!(image_file: file).tap { |created| created.tag_characters(characters.ids) }
+      end
+      present(image.reload, access)
+    end
+
     tool("favorite_image", :write, "Make an image one of your favorites", { image_id: id }) do |input, access|
       image = access.image(input[:image_id])
       image.favorite_by(access.user)

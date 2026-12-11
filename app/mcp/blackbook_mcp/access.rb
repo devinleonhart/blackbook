@@ -30,6 +30,12 @@ module BlackbookMcp
     def image(id) = find(images, id)
     def trait(id) = find(traits, id)
 
+    def owned_universe(id)
+      universe(id).tap do |found|
+        raise Refused, "Only the universe's owner may manage its collaborators" unless found.owner_id == user.id
+      end
+    end
+
     private
 
     def find(scope, id)
