@@ -7,7 +7,8 @@ Keeps the characters and images of fictional universes, shared with collaborator
 - **Universes**: a user owns universes and may add collaborators to them.
 - **Characters**: belong to a universe and carry traits.
 - **Images**: uploaded to a universe and tagged with the characters in them.
-- **Timeline**: a universe may keep one. Its characters get birth and death dates, and its events are entered on the events page, which shows each character's age and filters by character and trait. The compare page sets chosen characters side by side, with where their events overlap, and both it and a character's page copy a text summary.
+- **Areas**: inside a universe, tabs lead to its Gallery (images, characters, traits), its Timeline if it keeps one, and its Settings. The top bar holds only site-wide links and the account menu.
+- **Timeline**: a universe may keep one. Its events are entered on the events page, which shows each character's age and filters by character and trait. Each character has a timeline page with its dates, age and events. The compare page sets chosen characters side by side, with where their events overlap, and both it and a character's timeline copy a text summary.
 - **Favorites, random image and slideshow**: for looking through a universe's images.
 - **Administration**: admins manage users and remove duplicate images.
 - **Import**: `POST /api/discord_imports/images` takes images from a Discord bot that has the import token.
