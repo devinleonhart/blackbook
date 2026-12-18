@@ -14,6 +14,12 @@
 #  index_images_on_universe_id  (universe_id)
 #
 class Image < ApplicationRecord
+  # The types a browser shows as an image, each with the extension it is stored under. Any other file could run
+  # as a page on the site, so none is accepted.
+  TYPES = {
+    "image/jpeg" => "jpg", "image/png" => "png", "image/gif" => "gif", "image/webp" => "webp", "image/avif" => "avif"
+  }.freeze
+
   after_create :set_filename
   validate :requires_image_attached
 
@@ -49,13 +55,20 @@ class Image < ApplicationRecord
 
   private
 
+  # Active Storage takes the type from the file's contents when it is attached, not from its name.
   def requires_image_attached
-    errors.add(:image_file, "must have an attached file") unless image_file.attached?
+    if !image_file.attached?
+      errors.add(:image_file, "must have an attached file")
+    elsif !TYPES.key?(image_file.blob.content_type)
+      errors.add(:image_file, "must be a JPEG, PNG, GIF, WebP or AVIF image")
+    end
   rescue ActiveSupport::MessageVerifier::InvalidSignature => error
     errors.add(:image_file, "has invalid data (#{error.message})")
   end
 
   def set_filename
-    image_file.blob.update!(filename: "#{SecureRandom.uuid}.#{image_file.filename.extension}") if image_file.attached?
+    return unless image_file.attached?
+
+    image_file.blob.update!(filename: "#{SecureRandom.uuid}.#{TYPES[image_file.blob.content_type]}")
   end
 end

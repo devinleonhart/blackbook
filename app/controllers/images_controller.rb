@@ -69,16 +69,14 @@ class ImagesController < ApplicationController
     @image = Image.find_by(id: params[:id])
     return head(:not_found) unless @image && url_filename_matches?(@image)
 
-    image_data = @image.image_file.download
-
-    response.headers["Content-Type"] = @image.image_file.content_type
-    response.headers["Content-Length"] = image_data.bytesize.to_s
+    blob = @image.image_file.blob
     response.headers["Cache-Control"] = "public, max-age=31536000"
 
-    send_data image_data,
-              type: @image.image_file.content_type,
-              disposition: "inline",
-              filename: @image.image_file.filename.to_s
+    # Streamed from the disk service. A file that is not an image is only ever downloaded, never shown.
+    send_file blob.service.path_for(blob.key),
+              type: blob.content_type,
+              disposition: Image::TYPES.key?(blob.content_type) ? "inline" : "attachment",
+              filename: blob.filename.to_s
   end
 
   def destroy

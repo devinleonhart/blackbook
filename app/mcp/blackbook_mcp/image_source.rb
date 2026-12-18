@@ -9,9 +9,7 @@ module BlackbookMcp
   # An address is fetched only from public IPs, connecting to the IP that was checked, so that
   # neither a name nor a redirect reaches the server's own network.
   module ImageSource
-    TYPES = {
-      "image/jpeg" => "jpg", "image/png" => "png", "image/gif" => "gif", "image/webp" => "webp", "image/avif" => "avif"
-    }.freeze
+    TYPES = Image::TYPES
     MAX_BYTES = 25.megabytes
     REDIRECTS = 3
     SECONDS = 15
