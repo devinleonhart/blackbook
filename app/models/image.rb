@@ -11,7 +11,7 @@
 #
 # Indexes
 #
-#  index_images_on_universe_id  (universe_id)
+#  index_images_on_universe_id_and_created_at  (universe_id,created_at)
 #
 # Foreign Keys
 #

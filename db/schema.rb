@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_18_000001) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_18_000002) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "citext"
   enable_extension "pg_catalog.plpgsql"
@@ -86,7 +86,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_18_000001) do
     t.datetime "created_at", null: false
     t.bigint "universe_id", null: false
     t.datetime "updated_at", null: false
-    t.index ["universe_id"], name: "index_images_on_universe_id"
+    t.index ["universe_id", "created_at"], name: "index_images_on_universe_id_and_created_at"
   end
 
   create_table "mcp_tokens", force: :cascade do |t|

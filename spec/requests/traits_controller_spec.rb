@@ -29,6 +29,22 @@ RSpec.describe "Traits", type: :request do
       expect(response).to have_http_status(:ok)
       expect(response.body).to include("mage")
     end
+
+    it "shows the images twenty at a time" do
+      tag = create(:trait, character: character, name: "mage")
+      images = Array.new(21) { |n| create(:image, universe: universe, created_at: n.days.ago) }
+      images.each { |image| create(:appearance, image: image, character: character) }
+
+      get trait_path(tag)
+
+      expect(response.body).to include("Page 1 of 2")
+      expect(response.body).to include(edit_universe_image_path(universe, images.first))
+      expect(response.body).not_to include(edit_universe_image_path(universe, images.last))
+
+      get trait_path(tag, page: 2)
+
+      expect(response.body).to include(edit_universe_image_path(universe, images.last))
+    end
   end
 
   describe "GET edit" do

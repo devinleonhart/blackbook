@@ -1,16 +1,20 @@
 # frozen_string_literal: true
 
 class FavoritesController < ApplicationController
-  def index
-    favorites =
-      Image
-      .joins(:image_favorites)
-      .includes(:universe)
-      .with_attached_image_file
-      .where(image_favorites: { user_id: current_user.id })
-      .order(created_at: :desc)
+  PER_PAGE = 40
 
-    @favorites_by_universe = favorites.group_by(&:universe)
-    @universes = @favorites_by_universe.keys.sort_by { |u| u.name.to_s.downcase }
+  # A page of the user's favorites, ordered by universe so that each universe's share of the page stays together.
+  def index
+    favorites = Image.joins(:image_favorites).where(image_favorites: { user_id: current_user.id })
+
+    @page = favorites
+            .joins(:universe)
+            .includes(:universe)
+            .with_attached_image_file
+            .order(Arel.sql("LOWER(universes.name)"), created_at: :desc, id: :desc)
+            .paginate(page: params[:page], per_page: PER_PAGE)
+    @favorites_by_universe = @page.group_by(&:universe)
+    @universes = @favorites_by_universe.keys
+    @favorite_counts = favorites.group(:universe_id).count
   end
 end
