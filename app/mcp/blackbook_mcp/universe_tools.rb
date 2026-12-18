@@ -19,7 +19,8 @@ module BlackbookMcp
     tool("get_universe", :read, "Get a universe with its counts and its traits", { id: id }) do |input, access|
       universe = access.universe(input[:id])
       present(universe, access).merge(
-        untagged_images: universe.images.untagged.count, traits: Present.trait_counts(universe)
+        untagged_images: universe.images.untagged.count, traits: Present.trait_counts(universe),
+        timeline: universe.timeline, current_day: universe.current_day
       )
     end
 

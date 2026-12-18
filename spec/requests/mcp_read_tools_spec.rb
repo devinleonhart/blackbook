@@ -208,10 +208,10 @@ RSpec.describe "MCP read tools", type: :request do
     expect(tool_error("list_universes", token: weak)).to be_present
   end
 
-  it "offers nine read tools" do
+  it "offers thirteen read tools" do
     expect(tool_names(reader)).to match_array(
       %w[list_universes get_universe list_characters get_character list_traits list_images get_image list_favorites
-         list_collaborators]
+         list_collaborators get_timeline compare_characters list_events get_summary]
     )
   end
 end

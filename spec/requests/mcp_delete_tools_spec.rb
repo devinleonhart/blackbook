@@ -77,8 +77,8 @@ RSpec.describe "MCP delete tools", type: :request do
     tools = mcp_request("tools/list", token: token).dig("result", "tools")
 
     expect(tools.select { |tool| tool.dig("annotations", "destructiveHint") }.pluck("name"))
-      .to match_array(calls.keys + ["remove_collaborator"])
-    expect(tools.select { |tool| tool.dig("annotations", "readOnlyHint") }.size).to eq(9)
+      .to match_array(calls.keys + %w[remove_collaborator delete_event])
+    expect(tools.select { |tool| tool.dig("annotations", "readOnlyHint") }.size).to eq(13)
   end
 
   it "offers these tools and no others" do
@@ -86,12 +86,14 @@ RSpec.describe "MCP delete tools", type: :request do
       %w[list_universes get_universe list_characters get_character list_traits list_images get_image list_favorites
          list_collaborators create_universe update_universe add_collaborator remove_collaborator add_image
          create_character update_character add_trait update_trait tag_image favorite_image unfavorite_image
-         delete_character delete_trait untag_image]
+         delete_character delete_trait untag_image get_timeline compare_characters list_events get_summary
+         set_character_dates create_event update_event delete_event]
     )
     described = mcp_request("tools/list", token: token).dig("result", "tools")
     fields = described.flat_map { |tool| tool.dig("inputSchema", "properties").to_h.keys }.uniq
     expect(fields).to match_array(%w[id universe_id character_id image_id character_ids name trait untagged favorites
-                                     page per_page email data url])
+                                     page per_page email data url from to start_after start_before birth_date
+                                     death_date start_date end_date])
     expect(described.pluck("name").grep(/owner|user|delete_image|delete_universe/)).to be_empty
   end
 end

@@ -34,7 +34,37 @@ module BlackbookMcp
     end
 
     def character(record)
-      characters([record]).first.merge(traits: record.traits.sort_by(&:name).map { |trait| trait.slice(:id, :name) })
+      data = characters([record]).first.merge(traits: record.traits.sort_by(&:name).map { |t| t.slice(:id, :name) })
+      record.universe.timeline? ? data.merge(record.slice(:birth_date, :death_date).symbolize_keys) : data
+    end
+
+    # An event with its characters and their ages during it.
+    def event(record)
+      characters = record.characters.sort_by(&:name).map do |character|
+        age = AgeCalculator.range(character.birth_date, record.start_date, record.end_date) if character.birth_date
+        { id: character.id, name: character.name, age: age }
+      end
+      record.slice(:id, :universe_id, :name, :start_date, :end_date).symbolize_keys.merge(characters:)
+    end
+
+    # A character's dates, age on the Current Day, and events with ages.
+    def timeline(character, events)
+      age = AgeCalculator.on(character.birth_date, character.universe.current_day, character.death_date)
+      character.slice(:id, :name, :universe_id, :birth_date, :death_date).symbolize_keys.merge(
+        current_day: character.universe.current_day, age: age.years, deceased: age.deceased,
+        events: events.map { |event| event_for(event, character) }
+      )
+    end
+
+    def overlap(record)
+      { events: record.events.map { |event| { id: event.id, name: event.name } },
+        start_date: record.start_date, end_date: record.end_date, ages: record.ages.transform_keys(&:name) }
+    end
+
+    # An event in one character's timeline, with that character's age.
+    def event_for(record, character)
+      record.slice(:id, :name, :start_date, :end_date).symbolize_keys
+            .merge(age: AgeCalculator.range(character.birth_date, record.start_date, record.end_date))
     end
 
     def trait(record)
