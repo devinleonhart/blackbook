@@ -34,12 +34,26 @@ RSpec.describe "Authentication forms", type: :request do
   end
 
   describe "registration" do
-    it "renders a form posting to the registration path with the expected fields" do
-      get new_user_registration_path
+    it "has no sign-up page" do
+      get "/users/sign_up"
 
-      expect(response.body).to include('action="/users"')
-      expect(response.body).to include('name="user[email]"')
-      expect(response.body).to include('name="user[display_name]"')
+      expect(response).to have_http_status(:not_found)
+    end
+
+    it "creates no user from a sign-up post" do
+      expect do
+        post "/users", params: {
+          user: { email: "newbie@example.com", password: "password123",
+                  password_confirmation: "password123", display_name: "Newbie" }
+        }
+      end.not_to change(User, :count)
+    end
+
+    it "lets a signed-in user open their account page" do
+      sign_in create(:user)
+      get edit_user_registration_path
+
+      expect(response).to have_http_status(:ok)
     end
   end
 end

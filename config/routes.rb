@@ -6,8 +6,13 @@ Rails.application.routes.draw do
 
   root to: "universes#index"
 
+  # No sign-up: an admin adds each user. Users still edit or cancel their own account.
   Rails.application.deprecators.silence do
-    devise_for :users
+    devise_for :users, skip: :registrations
+  end
+  devise_scope :user do
+    resource :registration, only: [:edit, :update, :destroy], path: "users",
+                            controller: "devise/registrations", as: :user_registration
   end
 
   namespace :admin do
