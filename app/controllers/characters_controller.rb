@@ -8,6 +8,7 @@ class CharactersController < ApplicationController
     @universe = @character.universe
     @images =
       Image
+      .with_attached_image_file
       .joins(:appearances)
       .where(appearances: { character: @character })
       .joins(
@@ -69,7 +70,7 @@ class CharactersController < ApplicationController
   end
 
   def set_character
-    @character = Character.includes(appearances: [:image]).find_by(id: params[:id])
+    @character = Character.find_by(id: params[:id])
     return unless model_found?(@character, "Character", params[:id], universes_url)
 
     universe_visible_to_user?(@character.universe)
