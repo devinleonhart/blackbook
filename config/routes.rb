@@ -8,7 +8,8 @@ Rails.application.routes.draw do
 
   # No sign-up: an admin adds each user. Users still edit or cancel their own account.
   Rails.application.deprecators.silence do
-    devise_for :users, skip: :registrations
+    devise_for :users, skip: :registrations,
+                       controllers: { sessions: "users/sessions", passwords: "users/passwords" }
   end
   devise_scope :user do
     resource :registration, only: [:edit, :update, :destroy], path: "users",
