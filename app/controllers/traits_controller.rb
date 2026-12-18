@@ -59,6 +59,8 @@ class TraitsController < ApplicationController
 
   private
 
+  def universe_area = "gallery"
+
   def set_character
     if params[:character_id]
       @character = Character.find_by(id: params[:character_id])

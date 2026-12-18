@@ -1,0 +1,41 @@
+<section id="character-timeline-view" class="bb-page--transparent">
+  <div class="bb-container-md">
+
+    <div class="mb-6 flex flex-col gap-1.5">
+      <%= render "shared/timeline_breadcrumb", universe: @universe, here: @character.name %>
+      <div class="flex flex-wrap items-baseline gap-3">
+        <h1 class="bb-heading-xl text-left"><%= @character.name %></h1>
+        <%= link_to "Gallery ›", character_path(@character), class: "bb-link text-sm font-medium" %>
+      </div>
+    </div>
+
+    <%= render "character_timelines/timeline", character: @character, universe: @universe, events: @events %>
+
+    <div class="bb-card bb-card--panel mt-6">
+      <h2 class="bb-section-heading">Dates</h2>
+      <% if @character.errors.any? %>
+        <div class="bb-alert bb-alert-error mb-4">
+          <ul>
+            <% @character.errors.full_messages.each do |message| %>
+              <li><%= message %></li>
+            <% end %>
+          </ul>
+        </div>
+      <% end %>
+      <%= form_with model: @character, url: universe_character_timeline_path(@universe, @character), method: :patch do |form| %>
+        <div class="grid grid-cols-1 sm:grid-cols-[1fr_1fr_auto] gap-4 items-end">
+          <div>
+            <%= form.label :birth_date, "Born", class: "bb-label" %>
+            <%= form.text_field :birth_date, class: "bb-input", placeholder: "YYYY-MM-DD", maxlength: 10, pattern: '\d{4}-\d{2}-\d{2}' %>
+          </div>
+          <div>
+            <%= form.label :death_date, "Died", class: "bb-label" %>
+            <%= form.text_field :death_date, class: "bb-input", placeholder: "YYYY-MM-DD", maxlength: 10, pattern: '\d{4}-\d{2}-\d{2}' %>
+          </div>
+          <%= form.submit "Save dates", class: "bb-btn-sm bb-btn-primary" %>
+        </div>
+      <% end %>
+    </div>
+
+  </div>
+</section>

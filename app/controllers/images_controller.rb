@@ -89,6 +89,8 @@ class ImagesController < ApplicationController
 
   private
 
+  def universe_area = "gallery"
+
   def source_character(universe)
     return nil if params[:character_id].blank?
 

@@ -22,7 +22,6 @@ class CharactersController < ApplicationController
 
     @universe_trait_names = @universe.characters.joins(:traits).distinct.pluck("traits.name").sort
     @available_trait_names = @universe_trait_names - @character.traits.pluck(:name)
-    @timeline_events = @character.events.chronological.to_a if @universe.timeline?
   end
 
   def new
@@ -63,6 +62,8 @@ class CharactersController < ApplicationController
 
   private
 
+  def universe_area = "gallery"
+
   def set_universe
     @universe = Universe.find_by(id: params[:universe_id])
     return unless model_found?(@universe, "Universe", params[:universe_id], universes_url)
@@ -78,6 +79,6 @@ class CharactersController < ApplicationController
   end
 
   def allowed_character_params
-    params.expect(character: [:name, :birth_date, :death_date])
+    params.expect(character: [:name])
   end
 end

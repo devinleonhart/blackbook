@@ -27,6 +27,7 @@
             <!-- Character Selector -->
             <%= render partial: "shared/character_selector", locals: {
               characters: @universe.characters,
+              new_path: new_universe_character_path(@universe),
               unique_id: "universe"
             } %>
 

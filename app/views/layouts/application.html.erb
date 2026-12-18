@@ -18,6 +18,9 @@
     <% else %>
       <%= render "shared/navbar" %>
     <% end %>
+    <% if universe_area && (tab_universe = breadcrumb_universe)&.persisted? %>
+      <%= render "shared/universe_tabs", universe: tab_universe %>
+    <% end %>
 
     <!-- Main Content -->
     <main class="min-h-[calc(100vh-4rem)]">

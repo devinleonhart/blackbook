@@ -103,4 +103,22 @@ RSpec.describe "Events page", type: :request do
     expect(response).to redirect_to(universes_url)
     expect(flash[:error]).to include("owner or collaborator")
   end
+
+  it "links each character to the character's timeline" do
+    get universe_events_path(universe)
+
+    links = response.parsed_body.css(".bb-timeline-row a").map { |link| [link.text.squish, link["href"]] }
+    expect(links).to include(["Ada", universe_character_timeline_path(universe, ada)])
+    expect(links.map(&:last)).not_to include(character_path(ada))
+  end
+
+  it "names where the event forms are" do
+    get new_universe_event_path(universe)
+    expect(response.parsed_body.at_css("nav[aria-label='Breadcrumb']").text.squish)
+      .to eq("#{universe.name} › Timeline › New event")
+
+    get edit_event_path(siege)
+    expect(response.parsed_body.at_css("nav[aria-label='Breadcrumb']").text.squish)
+      .to eq("#{universe.name} › Timeline › Edit event")
+  end
 end

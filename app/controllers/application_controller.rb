@@ -2,8 +2,13 @@
 
 class ApplicationController < ActionController::Base
   before_action :authenticate_user!, unless: :devise_controller?
+  helper_method :universe_area
 
   protected
+
+  # The section of a universe a page belongs to, for its tabs: "gallery", "timeline" or "settings".
+  # Pages outside a universe have none.
+  def universe_area = nil
 
   def error_and_redirect(message, path)
     flash[:error] = message
