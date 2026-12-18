@@ -17,10 +17,7 @@
   <div class="bb-container bb-cmp">
 
     <div class="mb-5 flex flex-col gap-1.5">
-      <div class="text-sm text-neutral-600">
-        <%= link_to @universe.name, universe_path(@universe), class: "hover:underline" %> ›
-        <%= link_to "Timeline", universe_events_path(@universe), class: "hover:underline" %> › Compare
-      </div>
+      <%= render "shared/timeline_breadcrumb", universe: @universe, here: "Compare" %>
       <h1 class="bb-heading-xl text-left">Compare characters</h1>
       <p class="bb-subtitle max-w-3xl text-left">Pick any characters. Each has a lane; a dot marks an event they are in, with their age inside it, and a solid bar runs through anything that lasts. Rows where two characters' bars run side by side are shaded: their events overlap.</p>
     </div>

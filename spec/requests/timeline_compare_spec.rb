@@ -69,13 +69,13 @@ RSpec.describe "Timeline compare page", type: :request do
     expect(response.body.scan("data-lane=").size).to eq(1)
   end
 
-  it "is linked from the events page and the character page" do
+  it "is linked from the events page and the character's timeline" do
     sign_in(owner)
 
     get universe_events_path(universe)
     expect(response.body).to include(compare_path)
 
-    get character_path(max)
+    get universe_character_timeline_path(universe, max)
     expect(response.body).to include(CGI.escapeHTML(compare_path(character_ids: [max.id])))
   end
 

@@ -22,20 +22,6 @@
             </div>
           </div>
 
-          <% if @universe.timeline? %>
-            <!-- Timeline Dates -->
-            <div class="bb-field-lg grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div>
-                <%= form.label :birth_date, "Born", class: "bb-label" %>
-                <%= form.text_field :birth_date, class: "bb-input-lg", placeholder: "YYYY-MM-DD", maxlength: 10, pattern: '\d{4}-\d{2}-\d{2}' %>
-              </div>
-              <div>
-                <%= form.label :death_date, "Died", class: "bb-label" %>
-                <%= form.text_field :death_date, class: "bb-input-lg", placeholder: "YYYY-MM-DD", maxlength: 10, pattern: '\d{4}-\d{2}-\d{2}' %>
-              </div>
-            </div>
-          <% end %>
-
           <!-- Actions -->
           <div class="flex flex-col sm:flex-row gap-3">
             <%= form.submit "Save Changes", class: "bb-btn bb-btn-primary bb-btn--flex" %>

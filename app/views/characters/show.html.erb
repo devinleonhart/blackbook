@@ -84,10 +84,10 @@
           <div class="flex items-baseline justify-center gap-3 mb-6">
             <h1 class="text-3xl font-bold text-neutral-800"><%= @character.name %></h1>
             <%= link_to "Edit", edit_character_path(@character), class: "bb-link text-sm font-medium" %>
+            <% if @universe.timeline? %>
+              <%= link_to "Timeline ›", universe_character_timeline_path(@universe, @character), class: "bb-link text-sm font-medium" %>
+            <% end %>
           </div>
-          <% if @universe.timeline? %>
-            <%= render "characters/timeline", character: @character, universe: @universe, events: @timeline_events %>
-          <% end %>
           <%= render partial: "shared/image_list", locals: {
             images: @images,
             universe: @character.universe,
