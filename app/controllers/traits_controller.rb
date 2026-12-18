@@ -19,10 +19,12 @@ class TraitsController < ApplicationController
     character_ids = @characters_with_trait.pluck(:id)
     @images =
       @universe.images
+               .with_attached_image_file
                .joins(:appearances)
                .where(appearances: { character_id: character_ids })
                .distinct
                .order("images.created_at DESC")
+               .paginate(page: params[:page], per_page: 20)
   end
 
   def edit; end

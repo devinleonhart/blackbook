@@ -33,6 +33,25 @@ RSpec.describe "Favorites page", type: :request do
         expect(response.body).to include(edit_universe_image_path(universe_b, favorited_b))
         expect(response.body).not_to include(edit_universe_image_path(universe_a, others_favorite))
       end
+
+      it "shows forty favorites a page, with each universe's whole count" do
+        universe_a = create(:universe, owner: owner, name: "Alpha")
+        universe_b = create(:universe, owner: owner, name: "Beta")
+        alpha = Array.new(30) { |n| create(:image, universe: universe_a, created_at: n.days.ago) }
+        beta = Array.new(15) { |n| create(:image, universe: universe_b, created_at: n.days.ago) }
+        (alpha + beta).each { |image| create(:image_favorite, user: owner, image: image) }
+
+        get favorites_path
+
+        expect(response.body).to include("Page 1 of 2", "30 favorites", "15 favorites")
+        expect(response.body).to include(edit_universe_image_path(universe_b, beta[9]))
+        expect(response.body).not_to include(edit_universe_image_path(universe_b, beta[10]))
+
+        get favorites_path(page: 2)
+
+        expect(response.body).to include(edit_universe_image_path(universe_b, beta[10]))
+        expect(response.body).not_to include("Alpha")
+      end
     end
   end
 end

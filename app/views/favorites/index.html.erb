@@ -12,6 +12,7 @@
       </div>
     <% else %>
       <!-- Favorites by Universe -->
+      <%= render partial: "shared/pagination", locals: { collection: @page } %>
       <div class="space-y-10">
         <% @universes.each do |universe| %>
           <% images = @favorites_by_universe[universe] || [] %>
@@ -23,7 +24,7 @@
                 <h2 class="bb-section-heading--sm mb-0">
                   <%= link_to universe.name, universe_path(universe), class: "bb-link" %>
                 </h2>
-                <p class="bb-subtitle-sm"><%= pluralize(images.size, "favorite") %></p>
+                <p class="bb-subtitle-sm"><%= pluralize(@favorite_counts.fetch(universe.id, 0), "favorite") %></p>
               </div>
             </div>
 
@@ -31,6 +32,7 @@
           </div>
         <% end %>
       </div>
+      <%= render partial: "shared/pagination", locals: { collection: @page } %>
     <% end %>
 
   </div>
