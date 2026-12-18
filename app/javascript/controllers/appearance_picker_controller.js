@@ -161,7 +161,10 @@ export default class extends Controller {
     this.inputTarget.value = ""
     this.closeSuggestions()
     this.renderSubmit()
-    if (focus) this.inputTarget.focus()
+    if (focus) {
+      this.inputTarget.focus()
+      this.dispatch("change")
+    }
   }
 
   removeLastToken() {

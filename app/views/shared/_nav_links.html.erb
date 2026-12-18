@@ -12,6 +12,9 @@
 
 <% if @character && @trait.nil? %>
   <%= link_to "Edit Character", edit_character_url(@character), class: link_class %>
+  <% if @character.universe.timeline? && @character.birth_date %>
+    <%= link_to "Compare", universe_timeline_compare_path(@character.universe, character_ids: [@character.id]), class: link_class %>
+  <% end %>
 <% end %>
 
 <% if admin? %>

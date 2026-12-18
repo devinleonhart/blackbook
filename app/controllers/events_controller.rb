@@ -1,6 +1,8 @@
 # frozen_string_literal: true
 
 class EventsController < ApplicationController
+  include TimelineUniverse
+
   before_action :set_event, only: [:edit, :update, :destroy]
   before_action :set_universe, only: [:index, :new, :create]
   before_action :require_timeline
@@ -52,23 +54,12 @@ class EventsController < ApplicationController
 
   private
 
-  def set_universe
-    @universe = Universe.find_by(id: params[:universe_id])
-    return unless model_found?(@universe, "Universe", params[:universe_id], universes_url)
-
-    universe_visible_to_user?(@universe)
-  end
-
   def set_event
     @event = Event.find_by(id: params[:id])
     return unless model_found?(@event, "Event", params[:id], universes_url)
 
     @universe = @event.universe
     universe_visible_to_user?(@universe)
-  end
-
-  def require_timeline
-    error_and_redirect("This universe has no timeline.", universe_url(@universe)) unless @universe.timeline?
   end
 
   # The form lists the model's messages.
