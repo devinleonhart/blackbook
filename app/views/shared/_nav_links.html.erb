@@ -1,28 +1,24 @@
-<%# Navigation links shared by the desktop and mobile menus. `mobile` toggles full-width styling. %>
+<%# Site-wide links shared by the desktop and mobile menus. `mobile` toggles full-width styling. %>
 <% link_class = mobile ? "bb-nav-link block w-full" : "bb-nav-link" %>
-
-<% if @universe && @trait.nil? %>
-  <%= link_to "New Character", new_universe_character_url(@universe), class: link_class %>
-  <% if @universe.timeline? %>
-    <%= link_to "Timeline", universe_events_url(@universe), class: link_class %>
-    <%= link_to "New Event", new_universe_event_url(@universe), class: link_class %>
-  <% end %>
-  <%= link_to "Edit Universe", edit_universe_url(@universe), class: link_class %>
-<% end %>
-
-<% if @character && @trait.nil? %>
-  <%= link_to "Edit Character", edit_character_url(@character), class: link_class %>
-<% end %>
-
-<% if admin? %>
-  <%= link_to "Admin", admin_root_path, class: link_class %>
-<% end %>
 
 <% if user_signed_in? %>
   <%= link_to "Random", random_image_path, data: { turbo: false }, class: link_class %>
   <%= link_to "Slideshow", slideshow_path, class: link_class %>
   <%= link_to "Favorites", favorites_path, class: link_class %>
-  <%= link_to "Logout", destroy_user_session_path, data: { turbo_method: :delete }, class: link_class %>
+
+  <% if mobile %>
+    <div class="border-t border-nav-border mt-2 pt-2">
+      <p class="px-3 py-1 text-xs text-nav-muted"><%= current_user.display_name %></p>
+      <%= render "shared/account_links", link_class: link_class %>
+    </div>
+  <% else %>
+    <details id="bb_account_menu" class="bb-account-menu">
+      <summary class="bb-nav-link cursor-pointer list-none"><%= current_user.display_name %> ▾</summary>
+      <div class="bb-account-menu-panel">
+        <%= render "shared/account_links", link_class: "bb-nav-link block" %>
+      </div>
+    </details>
+  <% end %>
 <% else %>
   <%= link_to "Sign in", new_user_session_path, class: link_class %>
 <% end %>

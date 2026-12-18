@@ -6,6 +6,6 @@ module ApplicationHelper
   end
 
   def breadcrumb_universe
-    @universe || @image&.universe || @new_character&.universe # rubocop:disable Rails/HelperInstanceVariable
+    @universe || @image&.universe || @new_character&.universe || @character&.universe # rubocop:disable Rails/HelperInstanceVariable
   end
 end

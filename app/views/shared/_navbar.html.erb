@@ -24,7 +24,7 @@
       <!-- Mobile Menu Button -->
       <button
         type="button"
-        class="xl:hidden inline-flex items-center justify-center p-2 rounded-md text-nav-link hover:text-nav-fg hover:bg-nav-hover focus:outline-none focus:ring-2 focus:ring-inset focus:ring-white"
+        class="md:hidden inline-flex items-center justify-center p-2 rounded-md text-nav-link hover:text-nav-fg hover:bg-nav-hover focus:outline-none focus:ring-2 focus:ring-inset focus:ring-white"
         aria-controls="bb_navbar_mobile"
         aria-expanded="false"
         data-navbar-target="button"
@@ -37,9 +37,9 @@
       </button>
 
       <!-- Desktop Navigation -->
-      <div class="hidden xl:block">
+      <div class="hidden md:block">
         <div class="ml-6 flex items-baseline">
-          <div class="flex space-x-1">
+          <div class="flex items-center space-x-1">
             <%= render "shared/nav_links", mobile: false %>
           </div>
         </div>
@@ -49,7 +49,7 @@
   </div>
 
   <!-- Mobile Navigation Menu -->
-  <div id="bb_navbar_mobile" class="xl:hidden hidden border-t border-nav-border" data-navbar-target="menu">
+  <div id="bb_navbar_mobile" class="md:hidden hidden border-t border-nav-border" data-navbar-target="menu">
     <div class="px-2 pt-2 pb-3 space-y-1">
       <%= render "shared/nav_links", mobile: true %>
     </div>

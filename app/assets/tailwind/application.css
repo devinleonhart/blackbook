@@ -362,6 +362,34 @@
     @apply text-nav-link hover:text-nav-fg px-3 py-2 rounded-md text-sm font-medium whitespace-nowrap;
   }
 
+  .bb-account-menu {
+    @apply relative;
+  }
+
+  .bb-account-menu summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .bb-account-menu-panel {
+    @apply absolute right-0 mt-2 w-48 py-1 rounded-md bg-nav border border-nav-border shadow-lg z-50;
+  }
+
+  .bb-universe-tabs {
+    @apply bg-nav border-b border-nav-border;
+  }
+
+  .bb-universe-tabs-inner {
+    @apply max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex gap-1 overflow-x-auto;
+  }
+
+  .bb-universe-tab {
+    @apply px-4 py-2 text-sm font-medium whitespace-nowrap text-nav-link hover:text-nav-fg border-b-2 border-transparent;
+  }
+
+  .bb-universe-tab[aria-current="page"] {
+    @apply text-nav-fg border-brand-500;
+  }
+
   /* ============================================
      PILLS & BADGES
      ============================================ */

@@ -1,0 +1,11 @@
+<%# The areas of a universe. The page's controller names its area through `universe_area`. %>
+<% tabs = [["Gallery", "gallery", universe_path(universe)]] %>
+<% tabs << ["Timeline", "timeline", universe_events_path(universe)] if universe.timeline? %>
+<% tabs << ["Settings", "settings", edit_universe_path(universe)] %>
+<nav id="bb_universe_tabs" class="bb-universe-tabs" aria-label="<%= universe.name %> sections">
+  <div class="bb-universe-tabs-inner">
+    <% tabs.each do |label, area, path| %>
+      <%= link_to label, path, class: "bb-universe-tab", aria: { current: ("page" if area == universe_area) } %>
+    <% end %>
+  </div>
+</nav>

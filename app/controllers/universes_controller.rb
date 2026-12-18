@@ -77,6 +77,12 @@ class UniversesController < ApplicationController
 
   private
 
+  def universe_area
+    return "settings" if action_name.in?(%w[edit update])
+
+    "gallery" if action_name == "show"
+  end
+
   def set_universe
     @universe = Universe.find_by(id: params[:id])
     return unless model_found?(@universe, "Universe", params[:id], universes_url)
