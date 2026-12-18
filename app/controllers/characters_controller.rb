@@ -76,6 +76,6 @@ class CharactersController < ApplicationController
   end
 
   def allowed_character_params
-    params.expect(character: [:name, :page, { images: [] }])
+    params.expect(character: [:name])
   end
 end
