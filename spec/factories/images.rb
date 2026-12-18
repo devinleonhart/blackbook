@@ -13,6 +13,10 @@
 #
 #  index_images_on_universe_id  (universe_id)
 #
+# Foreign Keys
+#
+#  fk_rails_...  (universe_id => universes.id)
+#
 FactoryBot.define do
   factory :image do
     universe

@@ -16,6 +16,11 @@
 #  index_collaborations_on_user_id                  (user_id)
 #  index_collaborations_on_user_id_and_universe_id  (user_id,universe_id) UNIQUE
 #
+# Foreign Keys
+#
+#  fk_rails_...  (universe_id => universes.id) ON DELETE => cascade
+#  fk_rails_...  (user_id => users.id) ON DELETE => cascade
+#
 class Collaboration < ApplicationRecord
   validates :user, uniqueness: { scope: :universe_id }
 

@@ -16,6 +16,11 @@
 #  index_appearances_on_character_id_and_image_id  (character_id,image_id) UNIQUE
 #  index_appearances_on_image_id                   (image_id)
 #
+# Foreign Keys
+#
+#  fk_rails_...  (character_id => characters.id) ON DELETE => cascade
+#  fk_rails_...  (image_id => images.id) ON DELETE => cascade
+#
 require "rails_helper"
 
 RSpec.describe Appearance, type: :model do
