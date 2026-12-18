@@ -13,6 +13,10 @@
 #
 #  index_images_on_universe_id  (universe_id)
 #
+# Foreign Keys
+#
+#  fk_rails_...  (universe_id => universes.id)
+#
 class Image < ApplicationRecord
   # The types a browser shows as an image, each with the extension it is stored under. Any other file could run
   # as a page on the site, so none is accepted.

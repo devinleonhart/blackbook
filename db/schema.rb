@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_18_000000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_18_000001) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "citext"
   enable_extension "pg_catalog.plpgsql"
@@ -139,9 +139,14 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_18_000000) do
 
   add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
+  add_foreign_key "appearances", "characters", on_delete: :cascade
+  add_foreign_key "appearances", "images", on_delete: :cascade
   add_foreign_key "characters", "universes"
+  add_foreign_key "collaborations", "universes", on_delete: :cascade
+  add_foreign_key "collaborations", "users", on_delete: :cascade
   add_foreign_key "image_favorites", "images"
   add_foreign_key "image_favorites", "users"
+  add_foreign_key "images", "universes"
   add_foreign_key "mcp_tokens", "users"
   add_foreign_key "traits", "characters"
   add_foreign_key "universes", "users", column: "owner_id"
