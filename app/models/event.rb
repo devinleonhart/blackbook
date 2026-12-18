@@ -40,6 +40,10 @@ class Event < ApplicationRecord
   after_save { @characters_changed = false }
 
   scope :chronological, -> { order(:start_date, :id) }
+  scope :with_character, ->(character) { where(id: EventCharacter.where(character:).select(:event_id)) }
+  scope :with_trait, lambda { |name|
+    where(id: EventCharacter.where(character_id: Trait.where(name:).select(:character_id)).select(:event_id))
+  }
 
   # Assigning to a saved event writes the links at once, inside the transaction `update` opens, so a refused
   # change of characters is rolled back. The flag makes validation check the new set.

@@ -1,0 +1,80 @@
+<section id="events-index-view" class="bb-page--transparent">
+  <div class="bb-container-md">
+
+    <div class="bb-page-header">
+      <h1 class="bb-heading-xl"><%= @universe.name %> timeline</h1>
+      <p class="bb-subtitle">Current Day <span class="font-mono"><%= @universe.current_day %></span></p>
+    </div>
+
+    <%= form_with url: universe_events_path(@universe), method: :get, class: "bb-card bb-card--panel mb-8 grid grid-cols-1 sm:grid-cols-[1fr_1fr_auto] gap-4 items-end", data: { turbo_action: "advance" } do %>
+      <div>
+        <%= label_tag :character_id, "Character", class: "bb-label" %>
+        <%= select_tag :character_id, options_from_collection_for_select(@character_options, :id, :name, @filter_character&.id), include_blank: "Anyone", class: "bb-input" %>
+      </div>
+      <div>
+        <%= label_tag :trait, "Trait", class: "bb-label" %>
+        <%= select_tag :trait, options_for_select(@trait_options, @trait_name), include_blank: "Any", class: "bb-input" %>
+      </div>
+      <div class="flex gap-2">
+        <%= submit_tag "Filter", name: nil, class: "bb-btn-sm bb-btn-primary" %>
+        <% if @filter_character || @trait_name %>
+          <%= link_to "Clear", universe_events_path(@universe), class: "bb-btn-sm bb-btn-secondary" %>
+        <% end %>
+      </div>
+    <% end %>
+
+    <% rows = @events.to_a %>
+    <% current_day_at = rows.index { |event| event.start_date > @universe.current_day } || rows.size %>
+    <% rows.insert(current_day_at, :current_day) %>
+
+    <div class="space-y-8">
+      <% rows.chunk { |row| timeline_year(row == :current_day ? @universe.current_day : row.start_date) }.each do |year, year_rows| %>
+        <section>
+          <h2 class="bb-timeline-year"><%= year %></h2>
+          <ol class="bb-card bb-card--panel p-0 divide-y divide-neutral-200">
+            <% year_rows.each do |row| %>
+              <% if row == :current_day %>
+                <li class="bb-timeline-row bb-timeline-row--current" data-current-day>
+                  <div class="bb-timeline-when">
+                    <span class="bb-timeline-day"><%= timeline_day(@universe.current_day) %></span>
+                  </div>
+                  <div class="font-semibold uppercase tracking-widest text-sm">Current Day</div>
+                </li>
+              <% else %>
+                <li class="bb-timeline-row" data-event-name="<%= row.name %>">
+                  <div class="bb-timeline-when">
+                    <span class="bb-timeline-day"><%= timeline_day(row.start_date) %></span>
+                    <% if (ends = timeline_end(row)) %>
+                      <span class="bb-timeline-end"><%= ends %></span>
+                      <span class="bb-timeline-length"><%= timeline_length(row) %></span>
+                    <% end %>
+                  </div>
+                  <div class="min-w-0">
+                    <%= link_to row.name, edit_event_path(row), class: "bb-timeline-name" %>
+                    <% if row.characters.any? %>
+                      <ul class="mt-3 flex flex-wrap gap-2">
+                        <% row.characters.sort_by(&:name).each do |character| %>
+                          <li class="bb-timeline-chip">
+                            <%= link_to character.name, character_path(character), class: "hover:underline" %>
+                            <% if character.birth_date %>
+                              <span class="bb-timeline-age" title="Age"><%= AgeCalculator.range(character.birth_date, row.start_date, row.end_date) %></span>
+                            <% end %>
+                          </li>
+                        <% end %>
+                      </ul>
+                    <% end %>
+                  </div>
+                </li>
+              <% end %>
+            <% end %>
+          </ol>
+        </section>
+      <% end %>
+    </div>
+
+    <% if @events.empty? %>
+      <p class="bb-subtitle-sm mt-4 text-center">No events<%= " match these filters" if @filter_character || @trait_name %>.</p>
+    <% end %>
+
+  </div>
+</section>

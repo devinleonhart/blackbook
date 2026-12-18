@@ -34,7 +34,7 @@ RSpec.describe "Events", type: :request do
         event = Event.last
         expect(event).to have_attributes(name: "Sophie's quest", start_date: "2294-02-01", end_date: "2296-07-12")
         expect(event.characters).to contain_exactly(sophie)
-        expect(response).to redirect_to(universe_url(universe))
+        expect(response).to redirect_to(universe_events_url(universe))
         expect(flash[:success]).to eq("Event created!")
       end
 
@@ -64,7 +64,7 @@ RSpec.describe "Events", type: :request do
         quest
         expect { delete event_path(quest) }.to change(Event, :count).by(-1)
 
-        expect(response).to redirect_to(universe_url(universe))
+        expect(response).to redirect_to(universe_events_url(universe))
         expect(max.reload).to be_persisted
       end
     end

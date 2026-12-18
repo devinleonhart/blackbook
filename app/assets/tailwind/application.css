@@ -439,6 +439,50 @@
   }
 
   /* ============================================
+     TIMELINE
+     ============================================ */
+
+  .bb-timeline-year {
+    @apply mb-3 px-1 font-mono text-2xl font-bold tracking-tight text-neutral-800;
+  }
+
+  .bb-timeline-row {
+    @apply grid grid-cols-[5.5rem_1fr] sm:grid-cols-[8rem_1fr] gap-4 sm:gap-6 px-5 py-5;
+  }
+
+  .bb-timeline-row--current {
+    @apply items-center border-l-4 border-brand-300 bg-brand-700 py-3 text-white;
+  }
+
+  .bb-timeline-when {
+    @apply flex flex-col gap-1 pt-0.5;
+  }
+
+  .bb-timeline-day {
+    @apply font-mono text-sm font-semibold text-neutral-800;
+  }
+
+  .bb-timeline-end {
+    @apply font-mono text-xs text-neutral-600;
+  }
+
+  .bb-timeline-length {
+    @apply text-xs text-neutral-500;
+  }
+
+  .bb-timeline-name {
+    @apply text-lg font-semibold leading-snug text-neutral-900 hover:text-brand-400 hover:underline;
+  }
+
+  .bb-timeline-chip {
+    @apply inline-flex items-center gap-2 rounded-full border border-neutral-300 bg-neutral-200 py-1 pl-3 pr-1 text-sm text-neutral-900;
+  }
+
+  .bb-timeline-age {
+    @apply rounded-full bg-neutral-300 px-2 py-0.5 font-mono text-xs font-semibold text-neutral-900;
+  }
+
+  /* ============================================
      LIST ITEMS
      ============================================ */
 
