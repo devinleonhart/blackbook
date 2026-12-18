@@ -359,7 +359,7 @@
      ============================================ */
 
   .bb-nav-link {
-    @apply text-nav-link hover:text-nav-fg px-3 py-2 rounded-md text-sm font-medium;
+    @apply text-nav-link hover:text-nav-fg px-3 py-2 rounded-md text-sm font-medium whitespace-nowrap;
   }
 
   /* ============================================

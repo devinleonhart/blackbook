@@ -137,6 +137,14 @@
             <% end %>
           </section>
 
+          <section class="bb-cmp-panel" data-controller="clipboard">
+            <div class="mb-3 flex items-center justify-between gap-3">
+              <h2 class="bb-cmp-panel-title mb-0">Text summary</h2>
+              <button type="button" class="bb-btn-sm bb-btn-secondary" data-clipboard-target="button" data-action="clipboard#copy">Copy summary</button>
+            </div>
+            <pre class="max-h-64 overflow-auto whitespace-pre-wrap rounded-lg bg-neutral-100 p-3 text-xs text-neutral-800" data-clipboard-target="source"><%= CharacterSummary.new(@universe, ids).to_text %></pre>
+          </section>
+
           <section class="bb-cmp-panel">
             <h2 class="bb-cmp-panel-title">Selected event</h2>
             <div data-timeline-compare-target="panel">

@@ -54,8 +54,9 @@ RSpec.describe "Timeline compare page", type: :request do
 
     get compare_path(character_ids: [max.id, sophie.id], crossing: 1)
 
-    expect(response.body).to include("Max&#39;s quest")
-    expect(response.body).not_to include("Max alone")
+    rows = response.body.scan(%r{<span class="bb-cmp-name[^"]*">([^<]+)</span>}).flatten
+    expect(rows).to include("Max&#39;s quest")
+    expect(rows).not_to include("Max alone")
   end
 
   it "ignores characters of another universe" do
@@ -95,5 +96,13 @@ RSpec.describe "Timeline compare page", type: :request do
 
     expect(response).to redirect_to(universe_url(plain))
     expect(flash[:error]).to eq("This universe has no timeline.")
+  end
+
+  it "offers the text summary of the chosen characters" do
+    sign_in(owner)
+
+    get compare_path(character_ids: [max.id, sophie.id])
+
+    expect(response.body).to include("SUMMARY: Maximilian Lionheart, Sophie Cruz", "Copy summary")
   end
 end

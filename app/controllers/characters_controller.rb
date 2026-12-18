@@ -22,6 +22,7 @@ class CharactersController < ApplicationController
 
     @universe_trait_names = @universe.characters.joins(:traits).distinct.pluck("traits.name").sort
     @available_trait_names = @universe_trait_names - @character.traits.pluck(:name)
+    @timeline_events = @character.events.chronological.to_a if @universe.timeline?
   end
 
   def new

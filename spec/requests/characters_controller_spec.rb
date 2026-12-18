@@ -192,4 +192,43 @@ RSpec.describe "Characters", type: :request do
       expect(flash[:error]).to include("Birth date needs a universe with the timeline")
     end
   end
+
+  describe "timeline on the character page" do
+    let(:timeline) { create(:universe, :timeline, owner:, current_day: "2300-09-25") }
+    let(:knight) { create(:character, universe: timeline, name: "Max", birth_date: "2275-09-30") }
+
+    before do
+      create(:event, universe: timeline, name: "Quest", start_date: "2294-06-10", end_date: "2298-12-10",
+                     characters: [knight])
+      create(:event, universe: timeline, name: "Birthday", start_date: "2280-09-30", characters: [knight])
+    end
+
+    it "shows the birth, the age on the Current Day, and the events in order with ages" do
+      get character_path(knight)
+
+      expect(response.body).to include("2275-09-30", "24 on the Current Day")
+      expect(response.body).to match(/Birthday.*?5.*Quest.*?18–23/m)
+    end
+
+    it "shows the age at death" do
+      knight.update!(death_date: "2299-01-05")
+
+      get character_path(knight)
+
+      expect(response.body).to include("2299-01-05", "23 at death")
+      expect(response.body).not_to include("on the Current Day")
+    end
+
+    it "offers the text summary to copy" do
+      get character_path(knight)
+
+      expect(response.body).to include("CHARACTER SUMMARY: Max", "Copy summary")
+    end
+
+    it "shows nothing of the timeline without it" do
+      get character_path(character)
+
+      expect(response.body).not_to include("on the Current Day", "Copy summary", 'id="character-timeline"')
+    end
+  end
 end
