@@ -1,0 +1,16 @@
+<section id="events-edit-view" class="bb-page">
+  <div class="bb-container-xs">
+    <div class="bb-page-header">
+      <h1 class="bb-heading-xl">Edit Event</h1>
+      <p class="bb-subtitle"><%= @universe.name %> timeline</p>
+    </div>
+
+    <%= render "form", event: @event, universe: @universe, url: event_path(@event), method: :patch, submit_label: "Save Changes" %>
+
+    <div class="mt-6 bb-card px-8 py-6">
+      <h2 class="bb-section-heading--sm mb-2">Delete event</h2>
+      <p class="bb-subtitle-sm mb-4">This removes the event, not its characters. This can't be undone.</p>
+      <%= button_to "Delete #{@event.name}", event_path(@event), method: :delete, data: { turbo_confirm: "Delete #{@event.name}?" }, class: "bb-btn bb-btn-danger bb-btn--full" %>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,52 @@
+<%# Locals: event, universe, url, method, submit_label. %>
+<%= form_with model: event, url: url, method: method, html: { class: "bb-card bb-card--form" } do |form| %>
+
+  <% if event.errors.any? %>
+    <div class="bb-alert bb-alert-error mb-6" role="alert">
+      <% event.errors.full_messages.each do |message| %>
+        <p><%= message %></p>
+      <% end %>
+    </div>
+  <% end %>
+
+  <div class="bb-field-lg">
+    <%= form.label :name, class: "bb-label" %>
+    <%= form.text_field :name, class: "bb-input-lg", placeholder: "What happened", required: true %>
+  </div>
+
+  <div class="bb-field-lg grid grid-cols-1 sm:grid-cols-2 gap-4">
+    <div>
+      <%= form.label :start_date, "Begins", class: "bb-label" %>
+      <%= form.text_field :start_date, class: "bb-input-lg", placeholder: "YYYY-MM-DD", maxlength: 10, required: true, pattern: '\d{4}-\d{2}-\d{2}' %>
+    </div>
+    <div>
+      <%= form.label :end_date, "Ends", class: "bb-label" %>
+      <%= form.text_field :end_date, class: "bb-input-lg", placeholder: "YYYY-MM-DD, or empty for one day", maxlength: 10, pattern: '\d{4}-\d{2}-\d{2}' %>
+    </div>
+  </div>
+
+  <div class="bb-field-lg" data-controller="appearance-picker" data-appearance-picker-field-value="event[character_ids][]">
+    <span class="bb-label">Characters</span>
+    <%= hidden_field_tag "event[character_ids][]", "", id: nil %>
+    <% chosen = event.characters.map(&:id) %>
+    <% universe.characters.order(:name).each do |character| %>
+      <span data-appearance-picker-target="option" data-character-id="<%= character.id %>" data-name="<%= character.name %>"<% if chosen.include?(character.id) %> data-selected="true"<% end %> hidden></span>
+    <% end %>
+
+    <div class="bb-token-box" data-action="click->appearance-picker#focusInput">
+      <span class="contents" data-appearance-picker-target="tokens"></span>
+      <input type="text" class="bb-token-input" autocomplete="off"
+             placeholder="Search characters to add…"
+             aria-label="Search characters to add"
+             data-appearance-picker-target="input"
+             data-action="input->appearance-picker#onInput keydown->appearance-picker#onKeydown">
+    </div>
+    <div class="bb-token-suggestions hidden" role="listbox" data-appearance-picker-target="suggestions"></div>
+    <p class="bb-subtitle-sm mt-1">Each must have a birth date, and be alive for some of the event.</p>
+  </div>
+
+  <div class="flex flex-col sm:flex-row gap-3">
+    <%= form.submit submit_label, class: "bb-btn bb-btn-primary bb-btn--flex" %>
+    <%= link_to "Cancel", universe_path(universe), class: "bb-btn bb-btn-secondary bb-btn--flex text-center" %>
+  </div>
+<% end %>

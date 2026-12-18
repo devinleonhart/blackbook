@@ -34,6 +34,8 @@ class Character < ApplicationRecord
 
   has_many :appearances, inverse_of: :character, dependent: :destroy
   has_many :traits, inverse_of: :character, dependent: :destroy
+  has_many :event_characters, inverse_of: :character, dependent: :delete_all
+  has_many :events, through: :event_characters
 
   private
 

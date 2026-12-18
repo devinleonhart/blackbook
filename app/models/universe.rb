@@ -38,6 +38,7 @@ class Universe < ApplicationRecord
 
   has_many :characters, inverse_of: :universe, dependent: :destroy
   has_many :images, inverse_of: :universe, dependent: :destroy
+  has_many :events, inverse_of: :universe, dependent: :destroy
 
   scope :accessible_to, lambda { |user|
     left_joins(:collaborations)

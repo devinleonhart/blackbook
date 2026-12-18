@@ -20,6 +20,28 @@ RSpec.describe "Foreign keys", type: :model do
     expect(Appearance.exists?(appearance.id)).to be(false)
   end
 
+  it "removes an event's character links with it" do
+    link = create(:event_character)
+
+    Event.where(id: link.event_id).delete_all
+
+    expect(EventCharacter.exists?(link.id)).to be(false)
+  end
+
+  it "removes a character's event links with it" do
+    link = create(:event_character)
+
+    Character.where(id: link.character_id).delete_all
+
+    expect(EventCharacter.exists?(link.id)).to be(false)
+  end
+
+  it "refuses to delete a universe that still has events" do
+    event = create(:event)
+
+    expect { Universe.where(id: event.universe_id).delete_all }.to raise_error(ActiveRecord::InvalidForeignKey)
+  end
+
   it "removes a universe's collaborations with it" do
     collaboration = create(:collaboration)
 

@@ -39,6 +39,8 @@ Rails.application.routes.draw do
       resources :traits, except: [:new], shallow: true
     end
 
+    resources :events, only: [:new, :create, :edit, :update, :destroy], shallow: true
+
     resources :images, except: [:index, :show, :new] do
       resources :appearances, only: [:create, :destroy], shallow: true
     end

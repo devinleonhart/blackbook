@@ -3,6 +3,9 @@
 
 <% if @universe && @trait.nil? %>
   <%= link_to "New Character", new_universe_character_url(@universe), class: link_class %>
+  <% if @universe.timeline? %>
+    <%= link_to "New Event", new_universe_event_url(@universe), class: link_class %>
+  <% end %>
   <%= link_to "Edit Universe", edit_universe_url(@universe), class: link_class %>
 <% end %>
 

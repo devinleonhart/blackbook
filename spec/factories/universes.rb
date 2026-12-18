@@ -25,5 +25,10 @@ FactoryBot.define do
   factory :universe do
     sequence(:name) { |n| "Test Universe #{n}" }
     association :owner, factory: :user
+
+    trait :timeline do
+      timeline { true }
+      current_day { "2300-09-25" }
+    end
   end
 end

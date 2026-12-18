@@ -1,12 +1,17 @@
 import { Controller } from "@hotwired/stimulus"
 
-// Type-ahead token box for tagging several characters onto an image at once.
+// Type-ahead token box for choosing several characters: tagging an image, or the characters in an event.
+// Options marked data-selected="true" start chosen. The field value names the hidden inputs.
 export default class extends Controller {
   static targets = ["input", "option", "suggestions", "tokens", "submit"]
+  static values = { field: { type: String, default: "character_ids[]" } }
 
   connect() {
     this.selected = new Set()
     this.activeIndex = -1
+    this.optionTargets
+      .filter((o) => o.dataset.selected === "true")
+      .forEach((o) => this.addToken(o.dataset.characterId, o.dataset.name, { focus: false }))
     this.renderSubmit()
   }
 
@@ -125,7 +130,7 @@ export default class extends Controller {
     })
   }
 
-  addToken(id, name) {
+  addToken(id, name, { focus = true } = {}) {
     if (!id || this.selected.has(id)) return
     this.selected.add(id)
 
@@ -147,7 +152,7 @@ export default class extends Controller {
 
     const hidden = document.createElement("input")
     hidden.type = "hidden"
-    hidden.name = "character_ids[]"
+    hidden.name = this.fieldValue
     hidden.value = id
     pill.appendChild(hidden)
 
@@ -156,7 +161,7 @@ export default class extends Controller {
     this.inputTarget.value = ""
     this.closeSuggestions()
     this.renderSubmit()
-    this.inputTarget.focus()
+    if (focus) this.inputTarget.focus()
   }
 
   removeLastToken() {
@@ -175,6 +180,7 @@ export default class extends Controller {
   }
 
   renderSubmit() {
+    if (!this.hasSubmitTarget) return
     const count = this.selected.size
     this.submitTarget.disabled = count === 0
     this.submitTarget.textContent =

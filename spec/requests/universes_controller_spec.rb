@@ -211,6 +211,15 @@ RSpec.describe "Universes", type: :request do
       expect(response.body).to include('name="universe[timeline]"', 'name="universe[current_day]"')
     end
 
+    it "offers New Event only on a timeline universe" do
+      get universe_path(universe)
+      expect(response.body).not_to include(new_universe_event_path(universe))
+
+      universe.update!(timeline: true, current_day: "2300-09-25")
+      get universe_path(universe)
+      expect(response.body).to include(new_universe_event_path(universe))
+    end
+
     it "saves the setting and the Current Day" do
       patch universe_path(universe), params: { universe: { timeline: "1", current_day: "2300-09-25" } }
 

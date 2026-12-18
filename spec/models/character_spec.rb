@@ -30,6 +30,8 @@ RSpec.describe Character, type: :model do
     it { is_expected.to belong_to(:universe).inverse_of(:characters) }
     it { is_expected.to have_many(:appearances).inverse_of(:character).dependent(:destroy) }
     it { is_expected.to have_many(:traits).inverse_of(:character).dependent(:destroy) }
+    it { is_expected.to have_many(:event_characters).inverse_of(:character).dependent(:delete_all) }
+    it { is_expected.to have_many(:events).through(:event_characters) }
   end
 
   describe "validations" do

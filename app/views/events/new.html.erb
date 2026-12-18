@@ -1,0 +1,10 @@
+<section id="events-new-view" class="bb-page">
+  <div class="bb-container-xs">
+    <div class="bb-page-header">
+      <h1 class="bb-heading-xl">New Event</h1>
+      <p class="bb-subtitle"><%= @universe.name %> timeline</p>
+    </div>
+
+    <%= render "form", event: @event, universe: @universe, url: universe_events_path(@universe), method: :post, submit_label: "Create Event" %>
+  </div>
+</section>

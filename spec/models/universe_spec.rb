@@ -34,6 +34,7 @@ RSpec.describe Universe, type: :model do
     it { is_expected.to have_many(:collaborators).through(:collaborations).source(:user) }
     it { is_expected.to have_many(:characters).inverse_of(:universe).dependent(:destroy) }
     it { is_expected.to have_many(:images).inverse_of(:universe).dependent(:destroy) }
+    it { is_expected.to have_many(:events).inverse_of(:universe).dependent(:destroy) }
   end
 
   describe "validations" do
