@@ -7,6 +7,6 @@ module BlackbookMcp
 
   # The sets are loaded here, so that the list does not depend on loading order.
   def self.tool_sets
-    [UniverseTools, CharacterTools, ImageTools]
+    [UniverseTools, CharacterTools, ImageTools, TimelineTools]
   end
 end

@@ -359,7 +359,7 @@
      ============================================ */
 
   .bb-nav-link {
-    @apply text-nav-link hover:text-nav-fg px-3 py-2 rounded-md text-sm font-medium;
+    @apply text-nav-link hover:text-nav-fg px-3 py-2 rounded-md text-sm font-medium whitespace-nowrap;
   }
 
   /* ============================================
@@ -436,6 +436,259 @@
 
   .bb-alert-neutral {
     @apply border-neutral-200 bg-neutral-100 text-neutral-900;
+  }
+
+  /* ============================================
+     TIMELINE
+     ============================================ */
+
+  .bb-timeline-year {
+    @apply mb-3 px-1 font-mono text-2xl font-bold tracking-tight text-neutral-800;
+  }
+
+  .bb-timeline-row {
+    @apply grid grid-cols-[5.5rem_1fr] sm:grid-cols-[8rem_1fr] gap-4 sm:gap-6 px-5 py-5;
+  }
+
+  .bb-timeline-row--current {
+    @apply items-center border-l-4 border-brand-300 bg-brand-700 py-3 text-white;
+  }
+
+  .bb-timeline-when {
+    @apply flex flex-col gap-1 pt-0.5;
+  }
+
+  .bb-timeline-day {
+    @apply font-mono text-sm font-semibold text-neutral-800;
+  }
+
+  .bb-timeline-end {
+    @apply font-mono text-xs text-neutral-600;
+  }
+
+  .bb-timeline-length {
+    @apply text-xs text-neutral-500;
+  }
+
+  .bb-timeline-name {
+    @apply text-lg font-semibold leading-snug text-neutral-900 hover:text-brand-400 hover:underline;
+  }
+
+  .bb-timeline-chip {
+    @apply inline-flex items-center gap-2 rounded-full border border-neutral-300 bg-neutral-200 py-1 pl-3 pr-1 text-sm text-neutral-900;
+  }
+
+  .bb-timeline-age {
+    @apply rounded-full bg-neutral-300 px-2 py-0.5 font-mono text-xs font-semibold text-neutral-900;
+  }
+
+  /* Compare page: a lane per character. --lanes is set on .bb-cmp, --lane-color on each lane's parts. */
+  .bb-cmp {
+    --lane-w: 64px;
+    --date-w: 118px;
+  }
+
+  @media (max-width: 640px) {
+    .bb-cmp {
+      --lane-w: 44px;
+      --date-w: 78px;
+    }
+  }
+
+  .bb-cmp-picker {
+    @apply flex flex-wrap items-center gap-2.5 rounded-xl border border-neutral-200 bg-surface px-4 py-3.5;
+  }
+
+  .bb-cmp-chosen {
+    @apply inline-flex items-center gap-2 rounded-full border border-neutral-300 bg-neutral-200 py-1.5 pl-3 pr-1.5;
+  }
+
+  .bb-cmp-swatch {
+    @apply size-2.5 flex-none rounded-full;
+    background: var(--lane-color);
+  }
+
+  .bb-cmp-remove {
+    @apply inline-flex size-6 items-center justify-center rounded-full bg-neutral-300 text-neutral-900 hover:bg-neutral-400;
+  }
+
+  .bb-cmp-toggle {
+    @apply inline-flex overflow-hidden rounded-lg border border-neutral-300 text-sm;
+  }
+
+  .bb-cmp-toggle a {
+    @apply px-3 py-2 text-neutral-700 hover:bg-neutral-200;
+  }
+
+  .bb-cmp-toggle a.is-on {
+    @apply bg-neutral-800 font-semibold text-neutral-50 hover:bg-neutral-800;
+  }
+
+  .bb-cmp-chart {
+    @apply min-w-0 overflow-hidden rounded-xl border border-neutral-200 bg-surface pt-2 pb-3;
+    flex: 999 1 620px;
+  }
+
+  .bb-cmp-row {
+    @apply grid w-full items-stretch gap-4 border-0 pl-4 text-left text-sm;
+    grid-template-columns: var(--date-w) calc(var(--lanes) * var(--lane-w)) minmax(0, 1fr);
+    height: 46px;
+  }
+
+  @media (max-width: 640px) {
+    .bb-cmp-row {
+      @apply gap-2 pl-2;
+    }
+  }
+
+  button.bb-cmp-row {
+    @apply cursor-pointer hover:bg-neutral-200/40;
+  }
+
+  button.bb-cmp-row.is-picked {
+    @apply bg-neutral-200;
+  }
+
+  .bb-cmp-row--head {
+    @apply h-auto border-b border-neutral-200 py-2;
+  }
+
+  .bb-cmp-row--year,
+  .bb-cmp-row--gap {
+    height: 30px;
+  }
+
+  .bb-cmp-row--year {
+    @apply border-t border-neutral-200;
+  }
+
+  .bb-cmp-row--year .bb-cmp-date {
+    @apply self-end pb-1 text-[13px] font-bold text-neutral-800;
+  }
+
+  .bb-cmp-row--gap {
+    background: repeating-linear-gradient(135deg, var(--color-neutral-200) 0 6px, transparent 6px 12px);
+  }
+
+  .bb-cmp-row--today {
+    height: 40px;
+    border-top: 2px dashed #f87171;
+    background: rgb(248 113 113 / 0.08);
+  }
+
+  .bb-cmp-heading {
+    @apply text-xs font-semibold text-neutral-600;
+  }
+
+  .bb-cmp-lane-name {
+    @apply truncate px-0.5 text-center text-xs font-bold;
+    width: var(--lane-w);
+    color: var(--lane-color);
+  }
+
+  .bb-cmp-date {
+    @apply self-center text-xs text-neutral-600 tabular-nums;
+  }
+
+  .bb-cmp-lanes {
+    @apply relative flex h-full;
+  }
+
+  .bb-cmp-lanes--shaded {
+    background: rgb(251 191 36 / 0.13);
+  }
+
+  .bb-cmp-cell {
+    @apply relative h-full flex-none;
+    width: var(--lane-w);
+  }
+
+  .bb-cmp-life {
+    @apply absolute inset-y-0 w-0.5 bg-neutral-300;
+    left: calc(var(--lane-w) / 2 - 1px);
+  }
+
+  .bb-cmp-life--begins {
+    top: 50%;
+  }
+
+  .bb-cmp-bar {
+    @apply absolute inset-y-0 w-2.5 opacity-85;
+    left: calc(var(--lane-w) / 2 - 5px);
+    background: var(--lane-color);
+  }
+
+  .bb-cmp-bar--start {
+    @apply top-1/2 rounded-t-[5px];
+  }
+
+  .bb-cmp-bar--end {
+    @apply bottom-1/2 rounded-b-[5px];
+  }
+
+  .bb-cmp-dot {
+    @apply absolute top-1/2 z-[1] flex size-7 -translate-y-1/2 items-center justify-center rounded-full border-2 text-xs font-bold;
+    left: calc(var(--lane-w) / 2 - 14px);
+    color: #0b1220;
+    background: var(--lane-color);
+    border-color: var(--color-surface);
+  }
+
+  .bb-cmp-dot--birth {
+    background: var(--color-surface);
+    border-color: var(--lane-color);
+  }
+
+  button.bb-cmp-row.is-picked .bb-cmp-dot {
+    box-shadow: 0 0 0 2px var(--color-neutral-900);
+  }
+
+  .bb-cmp-link {
+    @apply absolute top-1/2 h-0.5 -translate-y-1/2 bg-neutral-700;
+    left: calc(var(--from) * var(--lane-w) + var(--lane-w) / 2);
+    width: calc(var(--span) * var(--lane-w));
+  }
+
+  .bb-cmp-what {
+    @apply flex min-w-0 flex-col justify-center pr-4;
+  }
+
+  .bb-cmp-name {
+    @apply truncate font-medium text-neutral-900;
+  }
+
+  .bb-cmp-name--quiet {
+    @apply text-neutral-600;
+  }
+
+  .bb-cmp-sub {
+    @apply truncate text-xs text-neutral-600;
+  }
+
+  .bb-cmp-gap-label {
+    @apply text-xs italic text-neutral-600;
+  }
+
+  .bb-cmp-today-label {
+    @apply font-bold text-red-300;
+  }
+
+  .bb-cmp-panel {
+    @apply rounded-xl border border-neutral-200 bg-surface p-[18px];
+  }
+
+  .bb-cmp-panel-title {
+    @apply mb-3 text-base font-semibold text-neutral-900;
+  }
+
+  .bb-cmp-overlap {
+    @apply mb-2.5 flex flex-col gap-2 rounded-lg border border-amber-900/60 bg-neutral-100 p-3;
+  }
+
+  .bb-cmp-person {
+    @apply rounded-full px-2 py-0.5 text-xs font-semibold;
+    color: #0b1220;
+    background: var(--lane-color);
   }
 
   /* ============================================

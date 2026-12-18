@@ -4,11 +4,13 @@
 #
 # Table name: universes
 #
-#  id         :bigint           not null, primary key
-#  name       :citext           not null
-#  created_at :datetime         not null
-#  updated_at :datetime         not null
-#  owner_id   :bigint           not null
+#  id          :bigint           not null, primary key
+#  current_day :string(10)
+#  name        :citext           not null
+#  timeline    :boolean          default(FALSE), not null
+#  created_at  :datetime         not null
+#  updated_at  :datetime         not null
+#  owner_id    :bigint           not null
 #
 # Indexes
 #
@@ -22,6 +24,10 @@
 class Universe < ApplicationRecord
   validates :name, presence: true
   validates :name, uniqueness: { scope: :owner_id }
+  normalizes :current_day, with: ->(date) { date.strip.presence }
+
+  validates :current_day, presence: true, if: :timeline?
+  validates :current_day, calendar_date: true
 
   belongs_to :owner, class_name: "User", inverse_of: :owned_universes
 
@@ -32,6 +38,7 @@ class Universe < ApplicationRecord
 
   has_many :characters, inverse_of: :universe, dependent: :destroy
   has_many :images, inverse_of: :universe, dependent: :destroy
+  has_many :events, inverse_of: :universe, dependent: :destroy
 
   scope :accessible_to, lambda { |user|
     left_joins(:collaborations)

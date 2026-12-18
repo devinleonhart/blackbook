@@ -21,7 +21,8 @@ RSpec.describe "MCP", type: :request do
   end
 
   it "lists only tools the token may call" do
-    expect(tool_names(reader)).to include("list_universes")
+    expect(tool_names(reader)).to include("list_universes", "get_timeline", "compare_characters", "list_events",
+                                          "get_summary")
     expect(mcp_request("tools/list", token: reader).dig("result", "tools").first.dig("annotations", "readOnlyHint"))
       .to be(true)
   end

@@ -39,6 +39,9 @@ Rails.application.routes.draw do
       resources :traits, except: [:new], shallow: true
     end
 
+    resources :events, except: [:show], shallow: true
+    get "timeline/compare", to: "timeline_comparisons#show", as: :timeline_compare
+
     resources :images, except: [:index, :show, :new] do
       resources :appearances, only: [:create, :destroy], shallow: true
     end

@@ -5,6 +5,8 @@
 # Table name: characters
 #
 #  id          :bigint           not null, primary key
+#  birth_date  :string(10)
+#  death_date  :string(10)
 #  name        :citext           not null
 #  created_at  :datetime         not null
 #  updated_at  :datetime         not null

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_18_000002) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_18_000004) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "citext"
   enable_extension "pg_catalog.plpgsql"
@@ -58,6 +58,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_18_000002) do
     t.citext "name", null: false
     t.bigint "universe_id", null: false
     t.datetime "updated_at", null: false
+    t.string "birth_date", limit: 10
+    t.string "death_date", limit: 10
     t.index ["name", "universe_id"], name: "index_characters_on_name_and_universe_id", unique: true
     t.index ["universe_id"], name: "index_characters_on_universe_id"
   end
@@ -70,6 +72,25 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_18_000002) do
     t.index ["universe_id"], name: "index_collaborations_on_universe_id"
     t.index ["user_id", "universe_id"], name: "index_collaborations_on_user_id_and_universe_id", unique: true
     t.index ["user_id"], name: "index_collaborations_on_user_id"
+  end
+
+  create_table "event_characters", force: :cascade do |t|
+    t.bigint "event_id", null: false
+    t.bigint "character_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["character_id"], name: "index_event_characters_on_character_id"
+    t.index ["event_id", "character_id"], name: "index_event_characters_on_event_id_and_character_id", unique: true
+  end
+
+  create_table "events", force: :cascade do |t|
+    t.bigint "universe_id", null: false
+    t.string "name", null: false
+    t.string "start_date", limit: 10, null: false
+    t.string "end_date", limit: 10
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["universe_id", "start_date"], name: "index_events_on_universe_id_and_start_date"
   end
 
   create_table "image_favorites", force: :cascade do |t|
@@ -118,6 +139,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_18_000002) do
     t.citext "name", null: false
     t.bigint "owner_id", null: false
     t.datetime "updated_at", null: false
+    t.boolean "timeline", default: false, null: false
+    t.string "current_day", limit: 10
     t.index ["name", "owner_id"], name: "index_universes_on_name_and_owner_id", unique: true
     t.index ["owner_id"], name: "index_universes_on_owner_id"
   end
@@ -144,6 +167,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_18_000002) do
   add_foreign_key "characters", "universes"
   add_foreign_key "collaborations", "universes", on_delete: :cascade
   add_foreign_key "collaborations", "users", on_delete: :cascade
+  add_foreign_key "event_characters", "characters", on_delete: :cascade
+  add_foreign_key "event_characters", "events", on_delete: :cascade
+  add_foreign_key "events", "universes"
   add_foreign_key "image_favorites", "images"
   add_foreign_key "image_favorites", "users"
   add_foreign_key "images", "universes"

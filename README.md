@@ -7,6 +7,7 @@ Keeps the characters and images of fictional universes, shared with collaborator
 - **Universes**: a user owns universes and may add collaborators to them.
 - **Characters**: belong to a universe and carry traits.
 - **Images**: uploaded to a universe and tagged with the characters in them.
+- **Timeline**: a universe may keep one. Its characters get birth and death dates, and its events are entered on the events page, which shows each character's age and filters by character and trait. The compare page sets chosen characters side by side, with where their events overlap, and both it and a character's page copy a text summary.
 - **Favorites, random image and slideshow**: for looking through a universe's images.
 - **Administration**: admins manage users and remove duplicate images.
 - **Import**: `POST /api/discord_imports/images` takes images from a Discord bot that has the import token.
@@ -39,7 +40,7 @@ The seeds create `admin@blackbook.dev`, `owner@blackbook.dev` and `collaborator@
 
 ## MCP
 
-`POST /mcp` offers a user's universes, collaborators, characters, traits, images and favorites as tools. Images are given by address, never as data; `add_image` takes base64 data or a public address.
+`POST /mcp` offers a user's universes, collaborators, characters, traits, images and favorites as tools, and the timeline: a character's timeline, comparisons, events, the text summary, dates and event changes. Images are given by address, never as data; `add_image` takes base64 data or a public address.
 
 Each machine has its own token, which belongs to a user, carries `read`, `write` or `delete`, and expires:
 
@@ -69,4 +70,5 @@ Migrations never run at boot.
 - **Pages**: ERB with Turbo and Stimulus controllers, pinned in `config/importmap.rb`. There is no JavaScript build.
 - **Styles**: Tailwind, with a few `bb-*` component classes in `app/assets/tailwind/application.css`.
 - **Images**: Active Storage with libvips.
+- **Timeline**: dates are `YYYY-MM-DD` strings (`CalendarDate`), because Ruby's `Date` is Julian before 1582. `TimelineComparison` lays out the compare page. `bin/rails timeline:import UNIVERSE=<id> FILE=<export.json> [MAP=<map.json>] [DRY_RUN=1]` loaded Chronicler's data.
 - **Security**: a Content-Security-Policy of the same origin with nonces, in `config/initializers/content_security_policy.rb`.

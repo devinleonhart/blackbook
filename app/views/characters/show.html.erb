@@ -82,6 +82,9 @@
       <div class="bb-main order-2 lg:order-2">
         <div class="bb-card bb-card--panel">
           <h1 class="text-3xl font-bold text-neutral-800 mb-6 text-center"><%= @character.name %></h1>
+          <% if @universe.timeline? %>
+            <%= render "characters/timeline", character: @character, universe: @universe, events: @timeline_events %>
+          <% end %>
           <%= render partial: "shared/image_list", locals: {
             images: @images,
             universe: @character.universe,

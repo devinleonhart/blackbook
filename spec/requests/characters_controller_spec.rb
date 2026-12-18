@@ -156,4 +156,79 @@ RSpec.describe "Characters", type: :request do
       expect(response).to redirect_to(universes_url)
     end
   end
+
+  describe "timeline dates" do
+    let(:timeline) { create(:universe, owner: owner, timeline: true, current_day: "2300-09-25") }
+    let(:knight) { create(:character, universe: timeline, name: "Max") }
+
+    it "shows the date fields on the edit page only when the universe has the timeline" do
+      get edit_character_path(knight)
+      expect(response.body).to include('name="character[birth_date]"', 'name="character[death_date]"')
+
+      get edit_character_path(character)
+      expect(response.body).not_to include("character[birth_date]", "character[death_date]")
+    end
+
+    it "saves the dates" do
+      patch character_path(knight), params: { character: { birth_date: "2276-01-14", death_date: "" } }
+
+      expect(response).to redirect_to(character_url(knight))
+      expect(knight.reload).to have_attributes(birth_date: "2276-01-14", death_date: nil)
+    end
+
+    it "refuses a death before the birth and shows why" do
+      patch character_path(knight), params: { character: { birth_date: "2276-01-14", death_date: "2270-01-01" } }
+
+      expect(response).to redirect_to(edit_character_url(knight))
+      expect(knight.reload.birth_date).to be_nil
+      follow_redirect!
+      expect(response.body).to include("Death date can&#39;t be before the birth date")
+    end
+
+    it "refuses dates for a universe without the timeline" do
+      patch character_path(character), params: { character: { birth_date: "2276-01-14" } }
+
+      expect(character.reload.birth_date).to be_nil
+      expect(flash[:error]).to include("Birth date needs a universe with the timeline")
+    end
+  end
+
+  describe "timeline on the character page" do
+    let(:timeline) { create(:universe, :timeline, owner:, current_day: "2300-09-25") }
+    let(:knight) { create(:character, universe: timeline, name: "Max", birth_date: "2275-09-30") }
+
+    before do
+      create(:event, universe: timeline, name: "Quest", start_date: "2294-06-10", end_date: "2298-12-10",
+                     characters: [knight])
+      create(:event, universe: timeline, name: "Birthday", start_date: "2280-09-30", characters: [knight])
+    end
+
+    it "shows the birth, the age on the Current Day, and the events in order with ages" do
+      get character_path(knight)
+
+      expect(response.body).to include("2275-09-30", "24 on the Current Day")
+      expect(response.body).to match(/Birthday.*?5.*Quest.*?18–23/m)
+    end
+
+    it "shows the age at death" do
+      knight.update!(death_date: "2299-01-05")
+
+      get character_path(knight)
+
+      expect(response.body).to include("2299-01-05", "23 at death")
+      expect(response.body).not_to include("on the Current Day")
+    end
+
+    it "offers the text summary to copy" do
+      get character_path(knight)
+
+      expect(response.body).to include("CHARACTER SUMMARY: Max", "Copy summary")
+    end
+
+    it "shows nothing of the timeline without it" do
+      get character_path(character)
+
+      expect(response.body).not_to include("on the Current Day", "Copy summary", 'id="character-timeline"')
+    end
+  end
 end
