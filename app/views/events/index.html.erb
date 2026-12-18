@@ -59,7 +59,7 @@
                       <ul class="mt-3 flex flex-wrap gap-2">
                         <% row.characters.sort_by(&:name).each do |character| %>
                           <li class="bb-timeline-chip">
-                            <%= link_to character.name, character_path(character), class: "hover:underline" %>
+                            <%= link_to character.name, universe_character_timeline_path(@universe, character), class: "hover:underline" %>
                             <% if character.birth_date %>
                               <span class="bb-timeline-age" title="Age"><%= AgeCalculator.range(character.birth_date, row.start_date, row.end_date) %></span>
                             <% end %>

@@ -81,11 +81,11 @@
       <!-- Main Content - Images -->
       <div class="bb-main order-2 lg:order-2">
         <div class="bb-card bb-card--panel">
-          <div class="flex items-baseline justify-center gap-3 mb-6">
+          <div class="flex flex-wrap items-baseline justify-center gap-x-3 gap-y-1 mb-6">
             <h1 class="text-3xl font-bold text-neutral-800"><%= @character.name %></h1>
-            <%= link_to "Edit", edit_character_path(@character), class: "bb-link text-sm font-medium" %>
+            <%= link_to "Edit", edit_character_path(@character), class: "bb-link text-sm font-medium whitespace-nowrap" %>
             <% if @universe.timeline? %>
-              <%= link_to "Timeline ›", universe_character_timeline_path(@universe, @character), class: "bb-link text-sm font-medium" %>
+              <%= link_to "Timeline ›", universe_character_timeline_path(@universe, @character), class: "bb-link text-sm font-medium whitespace-nowrap" %>
             <% end %>
           </div>
           <%= render partial: "shared/image_list", locals: {

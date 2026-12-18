@@ -105,4 +105,15 @@ RSpec.describe "Timeline compare page", type: :request do
 
     expect(response.body).to include("SUMMARY: Maximilian Lionheart, Sophie Cruz", "Copy summary")
   end
+
+  it "links the chosen characters to their timelines" do
+    sign_in(owner)
+
+    get compare_path(character_ids: [max.id, sophie.id])
+
+    hrefs = response.parsed_body.css("main a").pluck("href")
+    expect(hrefs).to include(universe_character_timeline_path(universe, max),
+                             universe_character_timeline_path(universe, sophie))
+    expect(hrefs).not_to include(character_path(max))
+  end
 end

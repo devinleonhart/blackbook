@@ -28,7 +28,7 @@
         <%= hidden_field_tag "character_ids[]", character.id, id: nil %>
         <span class="bb-cmp-chosen" data-lane="<%= character.id %>">
           <span class="bb-cmp-swatch <%= lane_class[character] %>"></span>
-          <span class="font-semibold"><%= character.name %></span>
+          <%= link_to character.name, universe_character_timeline_path(@universe, character), class: "font-semibold hover:underline" %>
           <%= link_to "×", universe_timeline_compare_path(@universe, character_ids: ids - [character.id], crossing: (1 if @crossing)), class: "bb-cmp-remove", "aria-label": "Remove #{short[character]}" %>
         </span>
       <% end %>

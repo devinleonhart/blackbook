@@ -1,10 +1,10 @@
 <div data-controller="filter">
   <div class="bb-field">
     <!-- Label -->
-    <div class="flex items-center justify-between gap-2">
+    <div class="flex flex-wrap items-baseline justify-between gap-x-2">
       <label class="bb-label" for="character-search-<%= unique_id %>">Characters (<%= characters.count %>)</label>
       <% if local_assigns[:new_path] %>
-        <%= link_to "New character", new_path, class: "bb-link text-sm font-medium" %>
+        <%= link_to "New character", new_path, class: "bb-link text-sm font-medium whitespace-nowrap mb-2" %>
       <% end %>
     </div>
 
