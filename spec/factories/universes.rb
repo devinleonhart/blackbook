@@ -4,11 +4,13 @@
 #
 # Table name: universes
 #
-#  id         :bigint           not null, primary key
-#  name       :citext           not null
-#  created_at :datetime         not null
-#  updated_at :datetime         not null
-#  owner_id   :bigint           not null
+#  id          :bigint           not null, primary key
+#  current_day :string(10)
+#  name        :citext           not null
+#  timeline    :boolean          default(FALSE), not null
+#  created_at  :datetime         not null
+#  updated_at  :datetime         not null
+#  owner_id    :bigint           not null
 #
 # Indexes
 #

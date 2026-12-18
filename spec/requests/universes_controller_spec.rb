@@ -203,4 +203,28 @@ RSpec.describe "Universes", type: :request do
       end
     end
   end
+
+  describe "timeline setting" do
+    it "shows the Timeline checkbox and Current Day field on the edit page" do
+      get edit_universe_path(universe)
+
+      expect(response.body).to include('name="universe[timeline]"', 'name="universe[current_day]"')
+    end
+
+    it "saves the setting and the Current Day" do
+      patch universe_path(universe), params: { universe: { timeline: "1", current_day: "2300-09-25" } }
+
+      expect(response).to redirect_to(universes_url)
+      expect(universe.reload).to have_attributes(timeline: true, current_day: "2300-09-25")
+    end
+
+    it "refuses a Current Day that does not exist and shows why" do
+      patch universe_path(universe), params: { universe: { timeline: "1", current_day: "2299-02-29" } }
+
+      expect(response).to redirect_to(edit_universe_url(universe))
+      expect(universe.reload.timeline).to be(false)
+      follow_redirect!
+      expect(response.body).to include("Current day must be a real date written YYYY-MM-DD")
+    end
+  end
 end

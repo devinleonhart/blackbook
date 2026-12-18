@@ -91,6 +91,6 @@ class UniversesController < ApplicationController
 
   # The owner never changes here, and collaborators have their own controller.
   def universe_params
-    params.expect(universe: [:name])
+    params.expect(universe: [:name, :timeline, :current_day])
   end
 end

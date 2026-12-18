@@ -77,6 +77,6 @@ class CharactersController < ApplicationController
   end
 
   def allowed_character_params
-    params.expect(character: [:name])
+    params.expect(character: [:name, :birth_date, :death_date])
   end
 end

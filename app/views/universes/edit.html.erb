@@ -19,6 +19,21 @@
                 </div>
               </div>
 
+              <!-- Timeline -->
+              <div class="bb-field-lg">
+                <label class="flex items-center gap-2">
+                  <%= form.check_box :timeline %>
+                  <span class="bb-label mb-0">Timeline</span>
+                </label>
+                <p class="bb-subtitle-sm mt-1">Keeps birth and death dates and events for this universe's characters.</p>
+              </div>
+
+              <div class="bb-field-lg">
+                <%= form.label :current_day, "Current Day", class: "bb-label" %>
+                <%= form.text_field :current_day, class: "bb-input-lg", placeholder: "YYYY-MM-DD", maxlength: 10, pattern: '\d{4}-\d{2}-\d{2}' %>
+                <p class="bb-subtitle-sm mt-1">The day ages are counted to. Needed when the timeline is on.</p>
+              </div>
+
               <!-- Actions -->
               <div class="flex flex-col sm:flex-row gap-3">
                 <%= form.submit "Save Changes", class: "bb-btn bb-btn-primary bb-btn--flex" %>

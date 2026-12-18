@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_18_000002) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_18_000003) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "citext"
   enable_extension "pg_catalog.plpgsql"
@@ -58,6 +58,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_18_000002) do
     t.citext "name", null: false
     t.bigint "universe_id", null: false
     t.datetime "updated_at", null: false
+    t.string "birth_date", limit: 10
+    t.string "death_date", limit: 10
     t.index ["name", "universe_id"], name: "index_characters_on_name_and_universe_id", unique: true
     t.index ["universe_id"], name: "index_characters_on_universe_id"
   end
@@ -118,6 +120,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_18_000002) do
     t.citext "name", null: false
     t.bigint "owner_id", null: false
     t.datetime "updated_at", null: false
+    t.boolean "timeline", default: false, null: false
+    t.string "current_day", limit: 10
     t.index ["name", "owner_id"], name: "index_universes_on_name_and_owner_id", unique: true
     t.index ["owner_id"], name: "index_universes_on_owner_id"
   end

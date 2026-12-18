@@ -4,11 +4,13 @@
 #
 # Table name: universes
 #
-#  id         :bigint           not null, primary key
-#  name       :citext           not null
-#  created_at :datetime         not null
-#  updated_at :datetime         not null
-#  owner_id   :bigint           not null
+#  id          :bigint           not null, primary key
+#  current_day :string(10)
+#  name        :citext           not null
+#  timeline    :boolean          default(FALSE), not null
+#  created_at  :datetime         not null
+#  updated_at  :datetime         not null
+#  owner_id    :bigint           not null
 #
 # Indexes
 #
@@ -67,6 +69,31 @@ RSpec.describe Universe, type: :model do
 
     it "returns false for a nil user" do
       expect(universe.visible_to_user?(nil)).to be(false)
+    end
+  end
+
+  describe "timeline" do
+    it "is off by default" do
+      expect(described_class.new.timeline).to be(false)
+    end
+
+    it "requires a Current Day when on" do
+      universe.timeline = true
+
+      expect(universe).not_to be_valid
+      expect(universe.errors[:current_day]).to include("can't be blank")
+    end
+
+    it "accepts a valid Current Day" do
+      universe.assign_attributes(timeline: true, current_day: "2300-09-25")
+      expect(universe).to be_valid
+    end
+
+    it "refuses a Current Day that does not exist" do
+      universe.assign_attributes(timeline: true, current_day: "2299-02-29")
+
+      expect(universe).not_to be_valid
+      expect(universe.errors[:current_day]).to include("must be a real date written YYYY-MM-DD")
     end
   end
 end
