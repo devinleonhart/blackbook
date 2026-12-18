@@ -76,6 +76,16 @@ RSpec.describe "Api::DiscordImports::Images", type: :request do
         expect(response).to have_http_status(:unprocessable_content)
       end
 
+      it "refuses a file that is not an image" do
+        create(:universe, name: "Knighthood")
+        page = Rack::Test::UploadedFile.new(StringIO.new("<!DOCTYPE html><html><body>x</body></html>"),
+                                            "text/html", original_filename: "page.html")
+
+        expect { post_import({ universe_code: "KH", image_file: page }) }.not_to change(Image, :count)
+        expect(response).to have_http_status(:unprocessable_content)
+        expect(response.parsed_body["error"]).to include("must be a JPEG, PNG, GIF, WebP or AVIF image")
+      end
+
       it "creates an image for a valid universe code" do
         universe = create(:universe, name: "Knighthood") # KH
 

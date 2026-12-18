@@ -48,6 +48,34 @@ RSpec.describe Image, type: :model do
 
       expect(new_image.errors[:image_file].join).to include("invalid data")
     end
+
+    def build_with_file(bytes, filename, content_type)
+      build(:image, universe: universe).tap do |new_image|
+        new_image.image_file.attach(io: StringIO.new(bytes), filename: filename, content_type: content_type)
+      end
+    end
+
+    it "accepts a PNG" do
+      png = Vips::Image.black(2, 2).pngsave_buffer
+
+      expect(build_with_file(png, "picture.png", "image/png")).to be_valid
+    end
+
+    [
+      ["an HTML page", "<!DOCTYPE html><html><body><script>alert(1)</script></body></html>", "page.html", "text/html"],
+      ["an SVG", '<svg xmlns="http://www.w3.org/2000/svg"><script>alert(1)</script></svg>', "picture.svg",
+       "image/svg+xml"],
+      ["JavaScript", "alert(1);", "script.js", "text/javascript"],
+      ["an HTML page named and declared as a JPEG", "<!DOCTYPE html><html><body>x</body></html>", "page.jpg",
+       "image/jpeg"]
+    ].each do |label, bytes, filename, content_type|
+      it "refuses #{label}" do
+        new_image = build_with_file(bytes, filename, content_type)
+
+        expect(new_image).not_to be_valid
+        expect(new_image.errors[:image_file]).to include("must be a JPEG, PNG, GIF, WebP or AVIF image")
+      end
+    end
   end
 
   describe "#favorited_by?" do
@@ -67,6 +95,15 @@ RSpec.describe Image, type: :model do
       filename = image.image_file.blob.filename.to_s
       expect(filename).not_to eq("test_image.jpg")
       expect(filename).to match(/\A[0-9a-f-]+\.jpg\z/)
+    end
+
+    it "names the file by its type, not by the name it came with" do
+      png = Vips::Image.black(2, 2).pngsave_buffer
+      new_image = build(:image, universe: universe)
+      new_image.image_file.attach(io: StringIO.new(png), filename: "picture.jpeg", content_type: "image/jpeg")
+      new_image.save!
+
+      expect(new_image.image_file.blob.filename.to_s).to match(/\A[0-9a-f-]+\.png\z/)
     end
   end
 end
