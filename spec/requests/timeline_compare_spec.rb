@@ -116,4 +116,13 @@ RSpec.describe "Timeline compare page", type: :request do
                              universe_character_timeline_path(universe, sophie))
     expect(hrefs).not_to include(character_path(max))
   end
+
+  it "offers all events or only the overlaps, without helper text" do
+    sign_in(owner)
+
+    get compare_path(character_ids: [max.id, sophie.id])
+
+    expect(response.body).to include("All events", "Overlaps only")
+    expect(response.body).not_to include("Only where they cross", "Pick any characters")
+  end
 end
