@@ -19,7 +19,6 @@
     <div class="mb-5 flex flex-col gap-1.5">
       <%= render "shared/timeline_breadcrumb", universe: @universe, here: "Compare" %>
       <h1 class="bb-heading-xl text-left">Compare characters</h1>
-      <p class="bb-subtitle max-w-3xl text-left">Pick any characters. Each has a lane; a dot marks an event they are in, with their age inside it, and a solid bar runs through anything that lasts. Rows where two characters' bars run side by side are shaded: their events overlap.</p>
     </div>
 
     <%= form_with url: universe_timeline_compare_path(@universe), method: :get, class: "bb-cmp-picker", data: { timeline_compare_target: "form" } do %>
@@ -53,7 +52,7 @@
       <span class="text-neutral-600">Show</span>
       <span class="bb-cmp-toggle">
         <%= link_to "All events", universe_timeline_compare_path(@universe, character_ids: ids), class: @crossing ? nil : "is-on" %>
-        <%= link_to "Only where they cross", universe_timeline_compare_path(@universe, character_ids: ids, crossing: 1), class: @crossing ? "is-on" : nil %>
+        <%= link_to "Overlaps only", universe_timeline_compare_path(@universe, character_ids: ids, crossing: 1), class: @crossing ? "is-on" : nil %>
       </span>
     <% end %>
 
