@@ -907,6 +907,10 @@
     @apply block w-full text-left px-3 py-2 text-sm text-neutral-700 cursor-pointer bg-transparent border-none;
   }
 
+  .bb-token-none {
+    @apply px-3 py-2 text-sm text-neutral-600;
+  }
+
   .bb-token-suggestion--active,
   .bb-token-suggestion:hover {
     @apply bg-brand-900 text-brand-100;

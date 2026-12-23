@@ -67,6 +67,6 @@ RSpec.describe "Layout", type: :request do
     expect(page.at_css("main a[href='#{edit_character_path(character)}']")&.text&.squish).to eq("Edit")
 
     get universe_events_path(universe)
-    expect(page.at_css("main a[href='#{new_universe_event_path(universe)}']")&.text&.squish).to eq("New event")
+    expect(page.at_css("main a[href^='#{new_universe_event_path(universe)}']")&.text&.squish).to eq("New event")
   end
 end

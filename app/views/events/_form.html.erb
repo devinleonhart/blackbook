@@ -1,5 +1,6 @@
 <%# Locals: event, universe, url, method, submit_label. %>
 <%= form_with model: event, url: url, method: method, html: { class: "bb-card bb-card--form" } do |form| %>
+  <%= hidden_field_tag :return_to, return_path, id: nil %>
 
   <% if event.errors.any? %>
     <div class="bb-alert bb-alert-error mb-6" role="alert">
@@ -21,7 +22,8 @@
     </div>
     <div>
       <%= form.label :end_date, "Ends", class: "bb-label" %>
-      <%= form.text_field :end_date, class: "bb-input-lg", placeholder: "YYYY-MM-DD, or empty for one day", maxlength: 10, pattern: '\d{4}-\d{2}-\d{2}' %>
+      <%= form.text_field :end_date, class: "bb-input-lg", placeholder: "YYYY-MM-DD", maxlength: 10, pattern: '\d{4}-\d{2}-\d{2}', "aria-describedby": "event_end_date_help" %>
+      <p id="event_end_date_help" class="bb-subtitle-sm mt-1">Leave empty for one day.</p>
     </div>
   </div>
 
@@ -29,7 +31,7 @@
     <span class="bb-label">Characters</span>
     <%= hidden_field_tag "event[character_ids][]", "", id: nil %>
     <% chosen = event.characters.map(&:id) %>
-    <% universe.characters.order(:name).each do |character| %>
+    <% universe.characters.dated.or(universe.characters.where(id: chosen)).order(:name).each do |character| %>
       <span data-appearance-picker-target="option" data-character-id="<%= character.id %>" data-name="<%= character.name %>"<% if chosen.include?(character.id) %> data-selected="true"<% end %> hidden></span>
     <% end %>
 
@@ -42,11 +44,11 @@
              data-action="input->appearance-picker#onInput keydown->appearance-picker#onKeydown">
     </div>
     <div class="bb-token-suggestions hidden" role="listbox" data-appearance-picker-target="suggestions"></div>
-    <p class="bb-subtitle-sm mt-1">Each must have a birth date, and be alive for some of the event.</p>
+    <p class="bb-subtitle-sm mt-1">Only characters with a birth date are offered. <%= link_to "See those without one", universe_character_timelines_path(universe, missing: 1), class: "bb-link" %>.</p>
   </div>
 
   <div class="flex flex-col sm:flex-row gap-3">
     <%= form.submit submit_label, class: "bb-btn bb-btn-primary bb-btn--flex" %>
-    <%= link_to "Cancel", universe_events_path(universe), class: "bb-btn bb-btn-secondary bb-btn--flex text-center" %>
+    <%= link_to "Cancel", event.persisted? ? "#{return_path}#event-#{event.id}" : return_path, class: "bb-btn bb-btn-secondary bb-btn--flex text-center" %>
   </div>
 <% end %>

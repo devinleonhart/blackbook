@@ -11,7 +11,8 @@
         <span class="bb-timeline-chip pr-3"><%= age.years %> <%= age.deceased ? "at death" : "on the Current Day" %></span>
       </div>
       <span class="flex-auto"></span>
-      <div class="flex gap-2">
+      <div class="flex flex-wrap gap-2">
+        <%= link_to "Add event", new_universe_event_path(universe, character_ids: [character.id], return_to: request.fullpath), class: "bb-btn-sm bb-btn-primary" %>
         <%= link_to "Compare", universe_timeline_compare_path(universe, character_ids: [character.id]), class: "bb-btn-sm bb-btn-secondary" %>
         <button type="button" class="bb-btn-sm bb-btn-secondary" data-clipboard-target="button" data-action="clipboard#copy">Copy summary</button>
       </div>
@@ -23,16 +24,16 @@
   <% if events.any? %>
     <ol class="mt-4 divide-y divide-neutral-200 border-t border-neutral-200">
       <% events.each do |event| %>
-        <li class="grid grid-cols-[6.5rem_1fr_auto] items-center gap-4 py-2.5">
+        <%= tag.li(class: "grid grid-cols-[5.5rem_1fr_auto] items-center gap-3 py-2.5 sm:gap-4", **event_row_attributes(event)) do %>
           <span class="font-mono text-xs text-neutral-600"><%= event.start_date %></span>
           <span class="min-w-0">
-            <%= link_to event.name, edit_event_path(event), class: "font-medium text-neutral-900 hover:underline" %>
+            <%= link_to event.name, edit_event_path(event, return_to: request.fullpath), class: "font-medium text-neutral-900 hover:underline" %>
             <% if (ends = timeline_end(event)) %>
               <span class="ml-2 text-xs text-neutral-600"><%= ends %> · <%= timeline_length(event) %></span>
             <% end %>
           </span>
           <span class="bb-timeline-age" title="Age"><%= character.age_during(event.start_date, event.end_date) %></span>
-        </li>
+        <% end %>
       <% end %>
     </ol>
   <% elsif character.birth_date %>

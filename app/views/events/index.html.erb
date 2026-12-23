@@ -32,7 +32,7 @@
     <% rows = @events.to_a %>
     <div class="mb-4 flex items-center justify-between gap-4">
       <p class="bb-subtitle-sm" role="status"><%= pluralize(rows.size, "event") %><%= " found" if filtered %></p>
-      <%= link_to "New event", new_universe_event_path(@universe), class: "bb-btn-sm bb-btn-primary" %>
+      <%= link_to "New event", new_universe_event_path(@universe, return_to: request.fullpath), class: "bb-btn-sm bb-btn-primary" %>
     </div>
     <%= render "jump", events: rows.dup if rows.any? %>
 
@@ -53,7 +53,7 @@
                   <div class="font-semibold uppercase tracking-widest text-sm">Current Day</div>
                 </li>
               <% else %>
-                <li class="bb-timeline-row" data-event-name="<%= row.name %>">
+                <%= tag.li(class: "bb-timeline-row scroll-mt-20", **event_row_attributes(row).deep_merge(data: { event_name: row.name })) do %>
                   <div class="bb-timeline-when">
                     <span class="bb-timeline-day"><%= timeline_day(row.start_date) %></span>
                     <% if (ends = timeline_end(row)) %>
@@ -62,7 +62,7 @@
                     <% end %>
                   </div>
                   <div class="min-w-0">
-                    <%= link_to row.name, edit_event_path(row), class: "bb-timeline-name" %>
+                    <%= link_to row.name, edit_event_path(row, return_to: request.fullpath), class: "bb-timeline-name" %>
                     <% if row.characters.any? %>
                       <ul class="mt-3 flex flex-wrap gap-2">
                         <% row.characters.sort_by(&:name).each do |character| %>
@@ -76,7 +76,7 @@
                       </ul>
                     <% end %>
                   </div>
-                </li>
+                <% end %>
               <% end %>
             <% end %>
           </ol>

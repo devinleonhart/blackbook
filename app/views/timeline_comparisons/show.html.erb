@@ -166,7 +166,7 @@
             </span>
             <% unless event.milestone %>
               <span class="text-neutral-600">Also there: <%= event.others.any? ? event.others.join(", ") : "nobody else" %></span>
-              <%= link_to "Edit event", edit_event_path(event.id), class: "bb-link text-sm" %>
+              <%= link_to "Edit event", edit_event_path(event.id, return_to: request.fullpath), class: "bb-link text-sm" %>
             <% end %>
           </div>
         </template>
