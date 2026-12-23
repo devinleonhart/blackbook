@@ -40,6 +40,7 @@ class Event < ApplicationRecord
   after_save { @characters_changed = false }
 
   scope :chronological, -> { order(:start_date, :id) }
+  scope :named, ->(part) { where("events.name ILIKE ?", "%#{sanitize_sql_like(part)}%") }
   scope :with_character, ->(character) { where(id: EventCharacter.where(character:).select(:event_id)) }
   scope :with_trait, lambda { |name|
     where(id: EventCharacter.where(character_id: Trait.where(name:).select(:character_id)).select(:event_id))

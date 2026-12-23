@@ -77,6 +77,14 @@ RSpec.describe Event, type: :model do
     expect(record.errors[:universe]).to include("needs the timeline")
   end
 
+  it "is found by part of its name" do
+    record = event(name: "100% Quest")
+    record.save!
+
+    expect(described_class.named("0% q")).to contain_exactly(record)
+    expect(described_class.named("0_ q")).to be_empty
+  end
+
   describe "the alive rule" do
     it "refuses a character born after the event ends" do
       unborn = create(:character, universe:, name: "Sophie Cruz", birth_date: "2280-01-01")

@@ -38,6 +38,9 @@ class Character < ApplicationRecord
   has_many :event_characters, inverse_of: :character, dependent: :delete_all
   has_many :events, through: :event_characters
 
+  scope :undated, -> { where(birth_date: nil) }
+  scope :dated, -> { where.not(birth_date: nil) }
+
   def lifespan
     Lifespan.new(birth_date:, death_date:)
   end

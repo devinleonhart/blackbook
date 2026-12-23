@@ -66,6 +66,43 @@ RSpec.describe "Events page", type: :request do
     expect(names_in_order).to eq(["Early days", "CURRENT DAY"])
   end
 
+  it "finds events by part of a name, in either case, and says how many" do
+    get universe_events_path(universe, q: " TIE ")
+
+    expect(names_in_order).to eq(["Tie one", "Tie two", "CURRENT DAY"])
+    expect(response.body).to include("2 events", 'value="TIE"')
+  end
+
+  it "combines the name with the other filters" do
+    get universe_events_path(universe, q: "tie", character_id: cora.id, trait: "nomad cell")
+
+    expect(names_in_order).to eq(["Tie two", "CURRENT DAY"])
+  end
+
+  it "takes the characters % and _ in a name as they are" do
+    get universe_events_path(universe, q: "%")
+
+    expect(names_in_order).to eq(["CURRENT DAY"])
+    expect(response.body).to include("No events match these filters.")
+  end
+
+  it "jumps to each year with events, newest first, and to the Current Day" do
+    get universe_events_path(universe)
+
+    links = response.parsed_body.css("nav[aria-label='Jump to a year'] a").pluck("href")
+    expect(links).to eq(["#current-day", "#year-2300", "#year-2290", "#year-2280"])
+    expect(links.map { |href| response.parsed_body.at_css(href) }).to all(be_present)
+  end
+
+  it "leads to the characters and compare pages" do
+    get universe_events_path(universe)
+
+    nav = response.parsed_body.css("nav[aria-label='Timeline pages'] a")
+    expect(nav.pluck("href")).to eq([universe_events_path(universe), universe_character_timelines_path(universe),
+                                     universe_timeline_compare_path(universe)])
+    expect(nav.find { |link| link["aria-current"] }.text).to eq("Events")
+  end
+
   it "links each event to its edit page" do
     get universe_events_path(universe)
 

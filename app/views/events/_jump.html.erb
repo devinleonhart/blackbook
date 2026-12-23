@@ -1,0 +1,12 @@
+<%# Links to the years below, newest first, by decade. Locals: events. %>
+<nav aria-label="Jump to a year" class="bb-timeline-jump">
+  <a href="#current-day" class="bb-timeline-jump-today">Current Day</a>
+  <div class="bb-timeline-jump-years">
+    <% events.map { |event| timeline_year(event.start_date) }.uniq.reverse.group_by { |year| year.to_i / 10 }.each do |decade, years| %>
+      <span class="bb-timeline-decade">
+        <span class="text-neutral-600"><%= decade %>0s</span>
+        <% years.each do |year| %><a href="#year-<%= year %>"><%= year %></a><% end %>
+      </span>
+    <% end %>
+  </div>
+</nav>

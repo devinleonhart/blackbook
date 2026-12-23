@@ -15,6 +15,6 @@ class TimelineComparisonsController < ApplicationController
     @crossing = params[:crossing].present?
     @comparison = TimelineComparison.new(universe: @universe, characters: ids.filter_map { |id| found[id] },
                                          only_crossing: @crossing)
-    @choices = @universe.characters.where.not(birth_date: nil).order(:name)
+    @choices = @universe.characters.dated.order(:name)
   end
 end

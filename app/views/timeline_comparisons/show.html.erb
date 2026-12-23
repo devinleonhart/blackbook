@@ -19,6 +19,7 @@
     <div class="mb-5 flex flex-col gap-1.5">
       <%= render "shared/timeline_breadcrumb", universe: @universe, here: "Compare" %>
       <h1 class="bb-heading-xl text-left">Compare characters</h1>
+      <%= render "shared/timeline_nav", universe: @universe, here: "Compare" %>
     </div>
 
     <%= form_with url: universe_timeline_compare_path(@universe), method: :get, class: "bb-cmp-picker", data: { timeline_compare_target: "form" } do %>

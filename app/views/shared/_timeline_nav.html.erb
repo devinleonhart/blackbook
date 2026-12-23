@@ -1,0 +1,7 @@
+<%# The pages of a universe's timeline. Locals: universe, here ("Events", "Characters" or "Compare"). %>
+<nav aria-label="Timeline pages" class="bb-timeline-nav">
+  <% { "Events" => universe_events_path(universe), "Characters" => universe_character_timelines_path(universe),
+       "Compare" => universe_timeline_compare_path(universe) }.each do |label, path| %>
+    <%= link_to label, path, aria: { current: ("page" if label == here) } %>
+  <% end %>
+</nav>

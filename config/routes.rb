@@ -41,6 +41,7 @@ Rails.application.routes.draw do
 
     resources :events, except: [:show], shallow: true
     get "timeline/compare", to: "timeline_comparisons#show", as: :timeline_compare
+    get "timeline/characters", to: "character_timelines#index", as: :character_timelines
     get "timeline/characters/:character_id", to: "character_timelines#show", as: :character_timeline
     patch "timeline/characters/:character_id", to: "character_timelines#update"
 

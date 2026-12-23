@@ -474,6 +474,42 @@
     @apply mb-3 px-1 font-mono text-2xl font-bold tracking-tight text-neutral-800;
   }
 
+  .bb-timeline-nav {
+    @apply mt-3 inline-flex w-fit overflow-hidden rounded-lg border border-neutral-300 text-sm font-medium;
+  }
+
+  .bb-timeline-nav a {
+    @apply px-4 py-2 text-neutral-700 hover:bg-neutral-200;
+  }
+
+  .bb-timeline-nav a[aria-current="page"] {
+    @apply bg-neutral-800 text-neutral-50;
+  }
+
+  .bb-timeline-jump {
+    @apply sticky top-0 z-10 mb-6 flex items-stretch overflow-hidden rounded-lg border border-neutral-200 bg-surface text-sm shadow-sm;
+  }
+
+  .bb-timeline-jump a {
+    @apply rounded px-1.5 py-1 font-mono text-neutral-900 hover:bg-neutral-200;
+  }
+
+  .bb-timeline-jump a.bb-timeline-jump-today {
+    @apply flex flex-none items-center rounded-none bg-brand-700 px-3 py-3 font-sans font-semibold text-white hover:bg-brand-600;
+  }
+
+  .bb-timeline-jump-years {
+    @apply flex min-w-0 items-center gap-5 overflow-x-auto px-4 py-2 whitespace-nowrap;
+  }
+
+  .bb-timeline-decade {
+    @apply inline-flex items-center gap-1;
+  }
+
+  .bb-timeline-person {
+    @apply grid grid-cols-[1fr_auto] items-center gap-x-4 gap-y-1 px-5 py-3 sm:grid-cols-[1fr_13rem_6rem_5rem];
+  }
+
   .bb-timeline-row {
     @apply grid grid-cols-[5.5rem_1fr] sm:grid-cols-[8rem_1fr] gap-4 sm:gap-6 px-5 py-5;
   }

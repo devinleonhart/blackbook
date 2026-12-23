@@ -72,7 +72,7 @@ module BlackbookMcp
         character = universe.characters.find_by(id: input[:character_id]) || raise(Refused, "Character not found")
         scope = scope.with_character(character)
       end
-      scope = scope.where("events.name ILIKE ?", "%#{Event.sanitize_sql_like(input[:name])}%") if input[:name]
+      scope = scope.named(input[:name]) if input[:name]
       scope = scope.where("events.start_date > ?", input[:start_after]) if input[:start_after]
       scope = scope.where(events: { start_date: ...input[:start_before] }) if input[:start_before]
       Page.of(scope, input) { |list| list.map { |event| Present.event(event) } }

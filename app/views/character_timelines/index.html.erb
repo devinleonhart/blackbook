@@ -1,0 +1,46 @@
+<section id="timeline-characters-view" class="bb-page--transparent">
+  <div class="bb-container-md">
+
+    <div class="bb-page-header">
+      <h1 class="bb-heading-xl"><%= @universe.name %> timeline</h1>
+      <p class="bb-subtitle">Current Day <span class="font-mono"><%= @universe.current_day %></span></p>
+      <%= render "shared/timeline_nav", universe: @universe, here: "Characters" %>
+    </div>
+
+    <div data-controller="filter">
+      <div class="mb-4 flex flex-wrap items-center gap-3">
+        <input type="search" class="bb-input min-w-48 flex-1" placeholder="Search characters…" aria-label="Search characters"
+               autocomplete="off" data-filter-target="query" data-action="input->filter#apply">
+        <span class="bb-cmp-toggle" role="group" aria-label="Characters shown">
+          <%= link_to "All (#{@total})", universe_character_timelines_path(@universe, sort: params[:sort].presence), class: ("is-on" unless @missing) %>
+          <%= link_to "No birth date (#{@missing_count})", universe_character_timelines_path(@universe, missing: 1, sort: params[:sort].presence), class: ("is-on" if @missing) %>
+        </span>
+        <span class="bb-cmp-toggle" role="group" aria-label="Order">
+          <%= link_to "By name", universe_character_timelines_path(@universe, missing: params[:missing].presence), class: ("is-on" unless @by_birth) %>
+          <%= link_to "By birth", universe_character_timelines_path(@universe, missing: params[:missing].presence, sort: "birth"), class: ("is-on" if @by_birth) %>
+        </span>
+      </div>
+
+      <% if @characters.any? %>
+        <ul class="bb-card bb-card--panel p-0 divide-y divide-neutral-200">
+          <% @characters.each do |character| %>
+            <li class="bb-timeline-person" data-character="<%= character.id %>" data-filter-target="item" data-filter-text="<%= character.name %>">
+              <%= link_to character.name, universe_character_timeline_path(@universe, character), class: "font-semibold text-neutral-900 hover:underline" %>
+              <% if character.birth_date %>
+                <span class="font-mono text-xs text-neutral-700"><%= character.birth_date %><%= " – #{character.death_date}" if character.death_date %></span>
+                <% age = AgeCalculator.on(character.birth_date, @universe.current_day, character.death_date) %>
+                <span class="text-sm text-neutral-700"><%= age.years %><%= " at death" if age.deceased %></span>
+              <% else %>
+                <span class="text-sm text-neutral-600 sm:col-span-2">No birth date</span>
+              <% end %>
+              <span class="text-sm text-neutral-600 text-right"><%= pluralize(@event_counts.fetch(character.id, 0), "event") %></span>
+            </li>
+          <% end %>
+        </ul>
+      <% else %>
+        <p class="bb-subtitle-sm text-center"><%= @missing ? "Every character has a birth date." : "This universe has no characters yet." %></p>
+      <% end %>
+    </div>
+
+  </div>
+</section>
