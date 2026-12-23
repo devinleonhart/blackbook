@@ -31,7 +31,7 @@
               <span class="ml-2 text-xs text-neutral-600"><%= ends %> · <%= timeline_length(event) %></span>
             <% end %>
           </span>
-          <span class="bb-timeline-age" title="Age"><%= AgeCalculator.range(character.birth_date, event.start_date, event.end_date) %></span>
+          <span class="bb-timeline-age" title="Age"><%= character.age_during(event.start_date, event.end_date) %></span>
         </li>
       <% end %>
     </ol>

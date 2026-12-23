@@ -63,6 +63,22 @@ RSpec.describe "Character timeline", type: :request do
     expect(knight.reload.birth_date).to eq("2275-09-30")
   end
 
+  it "refuses to clear the birth of someone with events, and still shows the page" do
+    patch universe_character_timeline_path(universe, knight), params: { character: { birth_date: "" } }
+
+    expect(response).to have_http_status(:unprocessable_content)
+    expect(response.body).to include("Birth date is needed by events: Birthday, Quest", "24 on the Current Day")
+    expect(knight.reload.birth_date).to eq("2275-09-30")
+  end
+
+  it "shows someone without a birth date" do
+    undated = create(:character, universe:, name: "Squire")
+
+    get universe_character_timeline_path(universe, undated)
+
+    expect(response.body).to include("No birth date yet")
+  end
+
   it "takes only the dates" do
     patch universe_character_timeline_path(universe, knight),
           params: { character: { birth_date: "2275-09-30", name: "Someone else" } }

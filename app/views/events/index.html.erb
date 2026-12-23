@@ -60,8 +60,8 @@
                         <% row.characters.sort_by(&:name).each do |character| %>
                           <li class="bb-timeline-chip">
                             <%= link_to character.name, universe_character_timeline_path(@universe, character), class: "hover:underline" %>
-                            <% if character.birth_date %>
-                              <span class="bb-timeline-age" title="Age"><%= AgeCalculator.range(character.birth_date, row.start_date, row.end_date) %></span>
+                            <% if (age = character.age_during(row.start_date, row.end_date)) %>
+                              <span class="bb-timeline-age" title="Age"><%= age %></span>
                             <% end %>
                           </li>
                         <% end %>

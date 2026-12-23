@@ -12,9 +12,9 @@ module AgeCalculator
     [years, 0].max
   end
 
-  # Such as "29", or "29–32" when a birthday falls within the dates.
-  def range(birth_date, start_date, end_date)
-    ages = [start_date, end_date].compact.map { |date| years(birth_date, date) }
+  # Such as "29", or "29–32" when a birthday falls within the dates. Death stops the count.
+  def range(birth_date, start_date, end_date, death_date = nil)
+    ages = [start_date, end_date].compact.map { |date| years(birth_date, [date, death_date.presence].compact.min) }
     ages.uniq.join("–")
   end
 

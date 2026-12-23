@@ -29,6 +29,7 @@ class Character < ApplicationRecord
   validates :birth_date, :death_date, calendar_date: true
   validate :dates_need_a_timeline
   validate :death_not_before_birth
+  validate :dates_fit_events, on: :update, if: -> { birth_date_changed? || death_date_changed? }
 
   belongs_to :universe, inverse_of: :characters
 
@@ -36,6 +37,15 @@ class Character < ApplicationRecord
   has_many :traits, inverse_of: :character, dependent: :destroy
   has_many :event_characters, inverse_of: :character, dependent: :delete_all
   has_many :events, through: :event_characters
+
+  def lifespan
+    Lifespan.new(birth_date:, death_date:)
+  end
+
+  # Their age between two days, or on one, such as "29" or "29–32". Nil without a birth date.
+  def age_during(first_day, last_day = nil)
+    AgeCalculator.range(birth_date, first_day, last_day, death_date) if birth_date
+  end
 
   private
 
@@ -56,5 +66,23 @@ class Character < ApplicationRecord
     return unless death_date < birth_date
 
     errors.add(:death_date, "can't be before the birth date")
+  end
+
+  # The events already recorded must still be possible.
+  def dates_fit_events
+    return if errors.include?(:birth_date) || errors.include?(:death_date)
+
+    conflicts = events.chronological.group_by { |event| lifespan.problem_during(event.start_date, event.last_day) }
+    refuse_date(:birth_date, "is needed by events", conflicts[:undated], &:name)
+    refuse_date(:birth_date, "is after events end", conflicts[:unborn]) { |e| "#{e.name} (#{e.last_day})" }
+    refuse_date(:death_date, "is before events start", conflicts[:dead]) { |e| "#{e.name} (#{e.start_date})" }
+  end
+
+  def refuse_date(attribute, message, conflicts, &)
+    return if conflicts.nil?
+
+    named = conflicts.first(3).map(&).join(", ")
+    rest = conflicts.size - 3
+    errors.add(attribute, "#{message}: #{named}#{" and #{rest} more" if rest.positive?}")
   end
 end

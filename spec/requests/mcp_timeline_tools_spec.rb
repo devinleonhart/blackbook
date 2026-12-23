@@ -38,6 +38,13 @@ RSpec.describe "MCP timeline tools", type: :request do
       )
     end
 
+    it "gives a timeline without an age to someone without a birth date" do
+      undated = create(:character, universe:, name: "Squire")
+
+      expect(read("get_timeline", { character_id: undated.id }))
+        .to include("birth_date" => nil, "age" => nil, "deceased" => nil, "events" => [])
+    end
+
     it "compares characters, with their overlaps and ages" do
       result = read("compare_characters", { character_ids: [max.id, sophie.id] })
 
@@ -98,6 +105,12 @@ RSpec.describe "MCP timeline tools", type: :request do
     it "refuses a death before the birth" do
       expect(tool_error("set_character_dates", { id: sophie.id, birth_date: "2275-11-19", death_date: "2270-01-01" },
                         token: writer)).to eq("Death date can't be before the birth date")
+    end
+
+    it "refuses dates that contradict the character's events" do
+      expect(tool_error("set_character_dates", { id: sophie.id, birth_date: nil }, token: writer))
+        .to eq("Birth date is needed by events: Sophie's quest")
+      expect(sophie.reload.birth_date).to eq("2275-11-19")
     end
 
     it "creates, changes and deletes an event" do

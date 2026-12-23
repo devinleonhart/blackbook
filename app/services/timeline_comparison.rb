@@ -70,7 +70,7 @@ class TimelineComparison
       to = [first.end_date, second.end_date].min
       next if from > to
 
-      ages = characters.select { |c| people.include?(c) }.index_with { |c| AgeCalculator.range(c.birth_date, from, to) }
+      ages = characters.select { |c| people.include?(c) }.index_with { |c| c.age_during(from, to) }
       Overlap.new(events: [first, second], start_date: from, end_date: to, ages:)
     end
   end
@@ -128,11 +128,11 @@ class TimelineComparison
   end
 
   def lane_cells(entry, index, position, bars)
-    kind, item, date = entry
+    _, item, date = entry
     active = []
     cells = characters.map do |character|
       Cell.new(life: life(character, index, position), bar: bar(character, index, bars, active),
-               dot: dot(kind, item, date, character))
+               dot: dot(item, date, character))
     end
     [cells, active]
   end
@@ -157,11 +157,11 @@ class TimelineComparison
     end
   end
 
-  def dot(kind, item, date, character)
+  def dot(item, date, character)
     return if item.nil? || item.characters.exclude?(character)
     return "" if item.birth
 
-    AgeCalculator.years(character.birth_date, kind == :end ? item.end_date : date).to_s
+    character.age_during(date)
   end
 
   def link(item)

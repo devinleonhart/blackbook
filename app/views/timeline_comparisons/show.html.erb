@@ -157,7 +157,7 @@
             <span class="text-neutral-700"><%= event.start_date %><%= " – #{event.end_date}" if event.end_date %> · <%= event.end_date ? timeline_span(event.start_date, event.end_date) : "one day" %></span>
             <span class="flex flex-wrap gap-1.5">
               <% event.characters.each do |character| %>
-                <span class="bb-cmp-person <%= lane_class[character] %>"><%= short[character] %><%= ", age #{AgeCalculator.range(character.birth_date, event.start_date, event.end_date)}" unless event.birth %></span>
+                <span class="bb-cmp-person <%= lane_class[character] %>"><%= short[character] %><%= ", age #{character.age_during(event.start_date, event.end_date)}" unless event.birth %></span>
               <% end %>
             </span>
             <span class="text-neutral-600">Also there: <%= event.others.any? ? event.others.join(", ") : "nobody else" %></span>

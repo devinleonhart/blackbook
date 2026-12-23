@@ -85,14 +85,15 @@ class Event < ApplicationRecord
 
   def check_character(character)
     name = character.name
-    if character.universe_id != universe_id
-      errors.add(:characters, "must be in this universe: #{name} is not")
-    elsif character.birth_date.blank?
+    return errors.add(:characters, "must be in this universe: #{name} is not") if character.universe_id != universe_id
+
+    case character.lifespan.problem_during(start_date, last_day)
+    when :undated
       errors.add(:characters, "must have a birth date: #{name} has none")
-    elsif character.birth_date > last_day
+    when :unborn
       errors.add(:characters, "must have been born: #{name} was born #{character.birth_date}, " \
                               "and the event ends #{last_day}")
-    elsif character.death_date && character.death_date < start_date
+    when :dead
       errors.add(:characters, "must be alive: #{name} died #{character.death_date}, " \
                               "and the event starts #{start_date}")
     end

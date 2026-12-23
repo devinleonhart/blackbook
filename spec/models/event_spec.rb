@@ -142,7 +142,7 @@ RSpec.describe Event, type: :model do
     it "does not recheck when neither the dates nor the characters change" do
       record = event(characters: [max])
       record.save!
-      max.update!(birth_date: "2299-01-01")
+      max.update_columns(birth_date: "2299-01-01") # rubocop:disable Rails/SkipsModelValidations
 
       expect(record.reload.update(name: "Renamed quest")).to be(true)
     end

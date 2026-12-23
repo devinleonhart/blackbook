@@ -42,6 +42,12 @@ RSpec.describe AgeCalculator do
     it "shows both ages with an en dash" do
       expect(described_class.range("2270-05-10", "2300-01-01", "2302-05-10")).to eq("29–32")
     end
+
+    it "stops counting at death" do
+      expect(described_class.range("2270-05-10", "2300-01-01", "2302-05-10", "2300-06-01")).to eq("29–30")
+      expect(described_class.range("2270-05-10", "2300-01-01", "2302-05-10", "2300-01-01")).to eq("29")
+      expect(described_class.range("2270-05-10", "2300-01-01", "2302-05-10", "2310-01-01")).to eq("29–32")
+    end
   end
 
   describe ".on" do
