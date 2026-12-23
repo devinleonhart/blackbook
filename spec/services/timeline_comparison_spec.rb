@@ -94,13 +94,70 @@ RSpec.describe TimelineComparison do
     expect(list.each_index.select { |i| list[i].shaded }).to eq(first + second)
   end
 
-  it "lists the overlaps with each character's ages" do
+  it "lists the overlaps, one-day events included, with each character's ages" do
     overlap = compare.overlaps.first
 
-    expect(compare.overlaps.size).to eq(2)
+    expect(compare.overlaps.map { |found| [*found.events.map(&:name), found.start_date, found.end_date] }).to eq(
+      [["Ana's quest", "Bo's quest", "2292-03-01", "2293-06-30"],
+       ["Bo's quest", "Meeting", "2294-05-05", "2294-05-05"],
+       ["Bo's quest", "Ana's watch", "2295-12-31", "2295-12-31"],
+       ["Ana's watch", "Bo's last day", "2295-12-31", "2295-12-31"]]
+    )
     expect(overlap).to have_attributes(start_date: "2292-03-01", end_date: "2293-06-30")
     expect(overlap.events.map(&:name)).to eq(["Ana's quest", "Bo's quest"])
     expect(overlap.ages).to eq(ana => "22–23", bo => "19–21")
+  end
+
+  it "counts one-day events on the same day, and none a day apart" do
+    event("Ana's morning", "2300-01-01", nil, [ana])
+    event("Bo's evening", "2300-01-01", nil, [bo])
+    event("Bo's next day", "2300-01-02", nil, [bo])
+
+    names = compare.overlaps.map { |found| found.events.map(&:name) }
+    expect(names).to include(["Ana's morning", "Bo's evening"])
+    expect(names.flatten).not_to include("Bo's next day")
+  end
+
+  it "leaves pairs of events with the same characters to the shared events" do
+    event("Long voyage", "2298-01-01", "2299-01-01", [ana, bo])
+    event("Storm", "2298-06-01", nil, [ana, bo])
+
+    expect(compare.overlaps.map { |found| found.events.map(&:name) }).not_to include(["Long voyage", "Storm"])
+    expect(compare.shared.map { |found| found.events.sole.name }).to eq(["Meeting", "Long voyage", "Storm"])
+  end
+
+  it "lists shared events with the ages of the chosen characters in them" do
+    expect(compare.shared.sole).to have_attributes(start_date: "2294-05-05", end_date: "2294-05-05",
+                                                   ages: { ana => "24", bo => "21" })
+  end
+
+  it "ends a life line at a death row, last on its day" do
+    ana.update!(death_date: "2300-03-03")
+    event("Funeral feast", "2300-03-03", nil, [ana, bo])
+    list = rows
+    died = index_of(list, :point, "Ana Reyes dies")
+
+    expect(list[died - 1].event.name).to eq("Funeral feast")
+    expect(list[died].cells.first).to have_attributes(life: :ends, dot: "30")
+    expect(list[died + 1].cells.first.life).to be_nil
+    expect(list[died + 1].cells.last.life).to eq(:full)
+  end
+
+  it "takes someone out of an event that outlasts them" do
+    ana.update!(death_date: "2296-06-01")
+    event("Bo's errand", "2296-08-01", nil, [bo])
+    list = rows
+    died = index_of(list, :point, "Ana Reyes dies")
+
+    expect(list[died].cells.first.bar).to eq(:end)
+    expect(list[index_of(list, :end, "Ana's watch")].cells.first).to have_attributes(bar: nil, dot: nil)
+    expect(compare.overlaps.flat_map { |found| found.events.map(&:name) }).not_to include("Bo's errand")
+  end
+
+  it "keeps deaths where they cross" do
+    ana.update!(death_date: "2300-03-03")
+
+    expect(rows(compare(only_crossing: true)).filter_map { |row| row.event&.name }).to include("Ana Reyes dies")
   end
 
   it "puts each character's age in their dot, and nothing in a birth dot" do
@@ -131,7 +188,7 @@ RSpec.describe TimelineComparison do
     names = rows(compare(only_crossing: true)).filter_map { |row| row.event&.name }.uniq
 
     expect(names).to contain_exactly("Ana Reyes is born", "Bo Lind is born", "Ana's quest", "Bo's quest",
-                                     "Meeting", "Ana's watch")
+                                     "Meeting", "Ana's watch", "Bo's last day")
   end
 
   it "notes who else was at an event" do

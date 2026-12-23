@@ -58,6 +58,16 @@ RSpec.describe "MCP timeline tools", type: :request do
                                        ])
     end
 
+    it "gives the events that compared characters share, within the period" do
+      ids = [max.id, rowan.id]
+      ages = { "Max" => "10", "Rowan" => "20" }
+
+      expect(read("compare_characters", { character_ids: ids, to: "2290-01-01" })["shared"])
+        .to eq([{ "events" => [{ "id" => meeting.id, "name" => "Meeting" }],
+                  "start_date" => "2285-10-04", "end_date" => "2285-10-04", "ages" => ages }])
+      expect(read("compare_characters", { character_ids: ids })["shared"].size).to eq(2)
+    end
+
     it "compares over a period" do
       result = read("compare_characters", { character_ids: [max.id, sophie.id], from: "2297-01-01", to: "2299-01-01" })
 
