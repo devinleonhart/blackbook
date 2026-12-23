@@ -86,6 +86,23 @@ RSpec.describe TimelineComparison do
     expect(list[from].cells.last.bar).to be_nil
   end
 
+  it "keeps the bar whole where a long event starts or ends inside another" do
+    event("Ana's trial", "2290-09-01", "2290-12-31", [ana])
+    list = rows
+    bars = [:start, :end].map { |kind| list[index_of(list, kind, "Ana's trial")].cells.first.bar }
+
+    expect(bars).to eq([:middle, :middle])
+  end
+
+  it "keeps the bar whole through long events that overlap in part, up to the last end" do
+    event("Bo's voyage", "2295-10-01", "2296-06-01", [bo])
+    list = rows
+
+    expect(list[index_of(list, :start, "Bo's voyage")].cells.last.bar).to eq(:middle)
+    expect(list[index_of(list, :end, "Bo's quest")].cells.last.bar).to eq(:middle)
+    expect(list[index_of(list, :end, "Bo's voyage")].cells.last.bar).to eq(:end)
+  end
+
   it "shades exactly the rows where different characters' events run together" do
     list = rows
     first = (index_of(list, :start, "Bo's quest")..index_of(list, :end, "Ana's quest")).to_a

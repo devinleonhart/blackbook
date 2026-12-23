@@ -194,16 +194,20 @@ class TimelineComparison
     [position.fetch([:point, "birth-#{character.id}"]), position[[:point, "death-#{character.id}"]]]
   end
 
-  # The lane's bar on this row, if one of its long events runs through it. Records the events running here.
+  # The lane's bar on this row, if its long events run through it. Records the events running here.
   def bar(character, index, bars, active)
-    bars.reduce(nil) do |found, (owner, item, first, last)|
-      next found unless owner == character && index.between?(first, last)
+    running = bars.select { |owner, _, first, last| owner == character && index.between?(first, last) }
+    active.concat(running.map { |_, item, *| [character.id, item.id] })
+    bar_shape(index, running.map { |*, first, last| [first, last] })
+  end
 
-      active << [character.id, item.id]
-      if index == first then :start
-      elsif index == last then :end
-      else :middle
-      end
+  # Half a row where every event starts or every event ends, and otherwise whole, so that an event inside another
+  # leaves no break.
+  def bar_shape(index, spans)
+    if spans.empty? then nil
+    elsif spans.all? { |first, _| first == index } then :start
+    elsif spans.all? { |_, last| last == index } then :end
+    else :middle
     end
   end
 
