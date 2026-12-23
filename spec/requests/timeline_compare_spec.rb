@@ -117,6 +117,35 @@ RSpec.describe "Timeline compare page", type: :request do
     expect(hrefs).not_to include(character_path(max))
   end
 
+  it "groups the events they share apart from the overlaps" do
+    create(:event, universe:, name: "Arena", start_date: "2299-03-03", characters: [max, sophie])
+    sign_in(owner)
+
+    get compare_path(character_ids: [max.id, sophie.id])
+
+    shared = response.parsed_body.at_css("[data-shared-events]").text.squish
+    expect(shared).to include("Arena", "2299-03-03", "Maximilian 23", "Sophie 23")
+    expect(shared).not_to include("quest")
+  end
+
+  it "says when there is nothing shared or overlapping" do
+    sign_in(owner)
+
+    get compare_path(character_ids: [max.id])
+
+    expect(response.body).to include("Choose at least two characters")
+  end
+
+  it "compares at most 50 characters, and says so" do
+    ids = create_list(:character, 51, universe:, birth_date: "2270-01-01").map(&:id)
+    sign_in(owner)
+
+    get compare_path(character_ids: ids)
+
+    expect(response.body.scan("data-lane=").size).to eq(50)
+    expect(response.body).to include("Only the first 50 characters are shown.")
+  end
+
   it "offers all events or only the overlaps, without helper text" do
     sign_in(owner)
 

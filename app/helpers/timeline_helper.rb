@@ -2,6 +2,11 @@
 
 # Dates on the timeline are YYYY-MM-DD strings; these format them without Date, which is Julian before 1582.
 module TimelineHelper
+  # The attributes of an event's row. The one just saved, or the one after a deleted one, is scrolled to.
+  def event_row_attributes(event)
+    { id: "event-#{event.id}", data: ({ controller: "scroll-to" } if flash[:event_id] == event.id) }
+  end
+
   def timeline_year(date)
     date[0, 4].to_i.to_s
   end

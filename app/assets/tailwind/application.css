@@ -474,6 +474,42 @@
     @apply mb-3 px-1 font-mono text-2xl font-bold tracking-tight text-neutral-800;
   }
 
+  .bb-timeline-nav {
+    @apply mt-3 inline-flex w-fit overflow-hidden rounded-lg border border-neutral-300 text-sm font-medium;
+  }
+
+  .bb-timeline-nav a {
+    @apply px-4 py-2 text-neutral-700 hover:bg-neutral-200;
+  }
+
+  .bb-timeline-nav a[aria-current="page"] {
+    @apply bg-neutral-800 text-neutral-50;
+  }
+
+  .bb-timeline-jump {
+    @apply sticky top-0 z-10 mb-6 flex items-stretch overflow-hidden rounded-lg border border-neutral-200 bg-surface text-sm shadow-sm;
+  }
+
+  .bb-timeline-jump a {
+    @apply rounded px-1.5 py-1 font-mono text-neutral-900 hover:bg-neutral-200;
+  }
+
+  .bb-timeline-jump a.bb-timeline-jump-today {
+    @apply flex flex-none items-center rounded-none bg-brand-700 px-3 py-3 font-sans font-semibold text-white hover:bg-brand-600;
+  }
+
+  .bb-timeline-jump-years {
+    @apply flex min-w-0 items-center gap-5 overflow-x-auto px-4 py-2 whitespace-nowrap;
+  }
+
+  .bb-timeline-decade {
+    @apply inline-flex items-center gap-1;
+  }
+
+  .bb-timeline-person {
+    @apply grid grid-cols-[1fr_auto] items-center gap-x-4 gap-y-1 px-5 py-3 sm:grid-cols-[1fr_13rem_6rem_5rem];
+  }
+
   .bb-timeline-row {
     @apply grid grid-cols-[5.5rem_1fr] sm:grid-cols-[8rem_1fr] gap-4 sm:gap-6 px-5 py-5;
   }
@@ -566,6 +602,7 @@
   @media (max-width: 640px) {
     .bb-cmp-row {
       @apply gap-2 pl-2;
+      height: 58px;
     }
   }
 
@@ -609,9 +646,9 @@
   }
 
   .bb-cmp-lane-name {
-    @apply truncate px-0.5 text-center text-xs font-bold;
+    @apply truncate px-0.5 pb-1 text-center text-xs font-bold text-neutral-800;
     width: var(--lane-w);
-    color: var(--lane-color);
+    border-bottom: 3px solid var(--lane-color);
   }
 
   .bb-cmp-date {
@@ -638,6 +675,10 @@
 
   .bb-cmp-life--begins {
     top: 50%;
+  }
+
+  .bb-cmp-life--ends {
+    bottom: 50%;
   }
 
   .bb-cmp-bar {
@@ -693,16 +734,46 @@
     @apply truncate text-xs text-neutral-600;
   }
 
+  /* A phone has room for a short name on one line only. */
+  @media (max-width: 640px) {
+    .bb-cmp-name {
+      @apply line-clamp-2 text-xs leading-tight whitespace-normal;
+    }
+  }
+
   .bb-cmp-gap-label {
-    @apply text-xs italic text-neutral-600;
+    @apply truncate text-xs italic text-neutral-600;
   }
 
   .bb-cmp-today-label {
-    @apply font-bold text-red-300;
+    @apply font-bold text-red-500;
   }
 
   .bb-cmp-panel {
     @apply rounded-xl border border-neutral-200 bg-surface p-[18px];
+  }
+
+  /* The clicked event stays in sight: at the top of the side column, or over the foot of a narrow screen. */
+  .bb-cmp-selected {
+    @apply sticky top-4 z-10 shadow-md;
+  }
+
+  .bb-cmp-selected-close {
+    @apply lg:hidden;
+  }
+
+  @media (max-width: 1023px) {
+    .bb-cmp-selected {
+      @apply fixed inset-x-0 top-auto bottom-0 z-20 max-h-[45vh] overflow-y-auto rounded-b-none shadow-lg;
+    }
+
+    .bb-cmp-selected.is-empty {
+      @apply hidden;
+    }
+  }
+
+  .bb-cmp-overlaps {
+    @apply max-h-96 overflow-y-auto;
   }
 
   .bb-cmp-panel-title {
@@ -834,6 +905,10 @@
 
   .bb-token-suggestion {
     @apply block w-full text-left px-3 py-2 text-sm text-neutral-700 cursor-pointer bg-transparent border-none;
+  }
+
+  .bb-token-none {
+    @apply px-3 py-2 text-sm text-neutral-600;
   }
 
   .bb-token-suggestion--active,

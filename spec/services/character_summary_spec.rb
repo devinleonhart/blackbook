@@ -32,6 +32,12 @@ RSpec.describe CharacterSummary do
     TEXT
   end
 
+  it "stops ages at death" do
+    create(:event, universe:, name: "Long war", start_date: "0469-01-01", end_date: "0480-01-01", characters: [bran])
+
+    expect(summary(bran)).to include("Age: 58–59  |")
+  end
+
   it "summarizes several characters" do
     create(:event, universe:, name: "War", start_date: "0450-01-01", characters: [aria, bran, cora])
 

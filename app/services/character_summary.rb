@@ -77,9 +77,7 @@ class CharacterSummary
   end
 
   def age_during(event, character)
-    return "?" if character.birth_date.nil?
-
-    AgeCalculator.range(character.birth_date, event.start_date, event.end_date)
+    character.age_during(event.start_date, event.end_date) || "?"
   end
 
   def events

@@ -8,7 +8,7 @@ Keeps the characters and images of fictional universes, shared with collaborator
 - **Characters**: belong to a universe and carry traits.
 - **Images**: uploaded to a universe and tagged with the characters in them.
 - **Areas**: inside a universe, tabs lead to its Gallery (images, characters, traits), its Timeline if it keeps one, and its Settings. The top bar holds only site-wide links and the account menu.
-- **Timeline**: a universe may keep one. Its events are entered on the events page, which shows each character's age and filters by character and trait. Each character has a timeline page with its dates, age and events. The compare page sets chosen characters side by side, with where their events overlap, and both it and a character's timeline copy a text summary.
+- **Timeline**: a universe may keep one, on three pages. Events are listed by date with each character's age, searched by name, character and trait, and reached by year. Characters are listed with their dates, age and number of events, and those without a birth date can be shown alone. Compare sets up to 50 characters side by side, with the events they share and where their other events overlap. Each character also has a timeline page, where their dates are set and events added. Dates that would put a character in an event before their birth or after their death are refused.
 - **Favorites, random image and slideshow**: for looking through a universe's images.
 - **Administration**: admins manage users and remove duplicate images.
 - **Import**: `POST /api/discord_imports/images` takes images from a Discord bot that has the import token.
@@ -41,7 +41,7 @@ The seeds create `admin@blackbook.dev`, `owner@blackbook.dev` and `collaborator@
 
 ## MCP
 
-`POST /mcp` offers a user's universes, collaborators, characters, traits, images and favorites as tools, and the timeline: a character's timeline, comparisons, events, the text summary, dates and event changes. Images are given by address, never as data; `add_image` takes base64 data or a public address.
+`POST /mcp` offers a user's universes, collaborators, characters, traits, images and favorites as tools, and the timeline: a character's timeline, comparisons with shared and overlapping events, events, the text summary, dates and event changes. Images are given by address, never as data; `add_image` takes base64 data or a public address.
 
 Each machine has its own token, which belongs to a user, carries `read`, `write` or `delete`, and expires:
 
@@ -71,5 +71,5 @@ Migrations never run at boot.
 - **Pages**: ERB with Turbo and Stimulus controllers, pinned in `config/importmap.rb`. There is no JavaScript build.
 - **Styles**: Tailwind, with a few `bb-*` component classes in `app/assets/tailwind/application.css`.
 - **Images**: Active Storage with libvips.
-- **Timeline**: dates are `YYYY-MM-DD` strings (`CalendarDate`), because Ruby's `Date` is Julian before 1582. `TimelineComparison` lays out the compare page. `bin/rails timeline:import UNIVERSE=<id> FILE=<export.json> [MAP=<map.json>] [DRY_RUN=1]` loaded Chronicler's data.
+- **Timeline**: dates are `YYYY-MM-DD` strings (`CalendarDate`), because Ruby's `Date` is Julian before 1582. `Lifespan` is the rule for being in an event, used by events and characters alike. `TimelineComparison` lays out the compare page. `bin/rails timeline:import UNIVERSE=<id> FILE=<export.json> [MAP=<map.json>] [DRY_RUN=1]` loaded Chronicler's data.
 - **Security**: a Content-Security-Policy of the same origin with nonces, in `config/initializers/content_security_policy.rb`.

@@ -1,0 +1,24 @@
+<%# Shared or overlapping events, with ages. Locals: overlaps, short, lane_class, none (what to say without any). %>
+<% if overlaps.any? %>
+  <div class="bb-cmp-overlaps">
+    <% overlaps.each do |overlap| %>
+      <div class="bb-cmp-overlap">
+        <span class="font-semibold text-neutral-900"><%= overlap.events.map(&:name).join(" and ") %></span>
+        <span class="text-sm text-neutral-700">
+          <% if overlap.start_date == overlap.end_date %>
+            <%= overlap.start_date %>
+          <% else %>
+            <%= overlap.start_date %> – <%= overlap.end_date %> · <%= timeline_span(overlap.start_date, overlap.end_date) %>
+          <% end %>
+        </span>
+        <span class="flex flex-wrap gap-1.5">
+          <% overlap.ages.each do |character, ages| %>
+            <span class="bb-cmp-person <%= lane_class[character] %>"><%= short[character] %> <%= ages %></span>
+          <% end %>
+        </span>
+      </div>
+    <% end %>
+  </div>
+<% else %>
+  <p class="text-neutral-600"><%= none %></p>
+<% end %>

@@ -19,6 +19,7 @@
     <div class="mb-5 flex flex-col gap-1.5">
       <%= render "shared/timeline_breadcrumb", universe: @universe, here: "Compare" %>
       <h1 class="bb-heading-xl text-left">Compare characters</h1>
+      <%= render "shared/timeline_nav", universe: @universe, here: "Compare" %>
     </div>
 
     <%= form_with url: universe_timeline_compare_path(@universe), method: :get, class: "bb-cmp-picker", data: { timeline_compare_target: "form" } do %>
@@ -49,11 +50,14 @@
       <% if @crossing %><%= hidden_field_tag :crossing, 1, id: nil %><% end %>
 
       <span class="flex-auto"></span>
-      <span class="text-neutral-600">Show</span>
-      <span class="bb-cmp-toggle">
+      <span class="bb-cmp-toggle" role="group" aria-label="Events shown">
         <%= link_to "All events", universe_timeline_compare_path(@universe, character_ids: ids), class: @crossing ? nil : "is-on" %>
         <%= link_to "Overlaps only", universe_timeline_compare_path(@universe, character_ids: ids, crossing: 1), class: @crossing ? "is-on" : nil %>
       </span>
+    <% end %>
+
+    <% if @trimmed %>
+      <p class="bb-alert bb-alert-info mt-5" role="status">Only the first <%= TimelineComparison::MAX_CHARACTERS %> characters are shown.</p>
     <% end %>
 
     <% if lanes.empty? %>
@@ -84,7 +88,7 @@
                   <span class="bb-cmp-cell bb-lane-<%= index %>">
                     <% if cell.life %><span class="bb-cmp-life bb-cmp-life--<%= cell.life %>"></span><% end %>
                     <% if cell.bar %><span class="bb-cmp-bar bb-cmp-bar--<%= cell.bar %>"></span><% end %>
-                    <% if cell.dot %><span class="bb-cmp-dot<%= ' bb-cmp-dot--birth' if event&.birth %>"><%= cell.dot %></span><% end %>
+                    <% if cell.dot %><span class="bb-cmp-dot<%= ' bb-cmp-dot--birth' if event&.milestone == :birth %>"><%= cell.dot %></span><% end %>
                   </span>
                 <% end %>
                 <% if row.link %>
@@ -99,7 +103,7 @@
                   <span class="bb-cmp-today-label">Current Day</span>
                 <% when :year %>
                 <% else %>
-                  <span class="bb-cmp-name<%= ' bb-cmp-name--quiet' if row.kind == :end || event.birth %>"><%= event.name %></span>
+                  <span class="bb-cmp-name<%= ' bb-cmp-name--quiet' if row.kind == :end || event.milestone %>"><%= event.name %></span>
                   <% sub = case row.kind
                            when :start then "Begins · lasts #{timeline_span(event.start_date, event.end_date)}"
                            when :end then "Ends"
@@ -113,25 +117,32 @@
           <% end %>
         </section>
 
-        <aside class="flex min-w-0 flex-[1_1_320px] flex-col gap-5">
-          <section class="bb-cmp-panel">
-            <h2 class="bb-cmp-panel-title">Overlaps</h2>
-            <% if @comparison.overlaps.any? %>
-              <% @comparison.overlaps.each do |overlap| %>
-                <div class="bb-cmp-overlap">
-                  <span class="font-semibold text-neutral-900"><%= overlap.events.map(&:name).join(" and ") %></span>
-                  <span class="text-sm text-amber-200"><%= overlap.start_date %> – <%= overlap.end_date %> · <%= timeline_span(overlap.start_date, overlap.end_date) %></span>
-                  <span class="flex flex-wrap gap-1.5">
-                    <% overlap.ages.each do |character, ages| %>
-                      <span class="bb-cmp-person <%= lane_class[character] %>"><%= short[character] %> <%= ages %></span>
-                    <% end %>
-                  </span>
-                </div>
-              <% end %>
-            <% else %>
-              <p class="text-neutral-600">None of these characters' events overlap.</p>
-            <% end %>
+        <aside class="flex min-w-0 flex-[1_1_320px] flex-col gap-5 self-stretch">
+          <section class="bb-cmp-panel bb-cmp-selected is-empty" data-timeline-compare-target="selected">
+            <div class="mb-3 flex items-center justify-between gap-3">
+              <h2 class="bb-cmp-panel-title mb-0">Selected event</h2>
+              <button type="button" class="bb-cmp-remove bb-cmp-selected-close" aria-label="Close" data-action="timeline-compare#clear">×</button>
+            </div>
+            <div data-timeline-compare-target="panel" aria-live="polite">
+              <p class="text-neutral-600">Click an event to see who was there and how old they were.</p>
+            </div>
           </section>
+
+          <% if lanes.one? %>
+            <section class="bb-cmp-panel">
+              <p class="text-neutral-600">Choose at least two characters to see what they share and where they overlap.</p>
+            </section>
+          <% else %>
+            <section class="bb-cmp-panel" data-shared-events>
+              <h2 class="bb-cmp-panel-title">Together<%= " (#{@comparison.shared.size})" if @comparison.shared.any? %></h2>
+              <%= render "overlaps", overlaps: @comparison.shared, short:, lane_class:, none: "These characters share no event." %>
+            </section>
+
+            <section class="bb-cmp-panel" data-overlaps>
+              <h2 class="bb-cmp-panel-title">Overlaps<%= " (#{@comparison.overlaps.size})" if @comparison.overlaps.any? %></h2>
+              <%= render "overlaps", overlaps: @comparison.overlaps, short:, lane_class:, none: "None of these characters' other events overlap." %>
+            </section>
+          <% end %>
 
           <section class="bb-cmp-panel" data-controller="clipboard">
             <div class="mb-3 flex items-center justify-between gap-3">
@@ -139,13 +150,6 @@
               <button type="button" class="bb-btn-sm bb-btn-secondary" data-clipboard-target="button" data-action="clipboard#copy">Copy summary</button>
             </div>
             <pre class="max-h-64 overflow-auto whitespace-pre-wrap rounded-lg bg-neutral-100 p-3 text-xs text-neutral-800" data-clipboard-target="source"><%= CharacterSummary.new(@universe, ids).to_text %></pre>
-          </section>
-
-          <section class="bb-cmp-panel">
-            <h2 class="bb-cmp-panel-title">Selected event</h2>
-            <div data-timeline-compare-target="panel">
-              <p class="text-neutral-600">Click an event to see who was there and how old they were.</p>
-            </div>
           </section>
         </aside>
       </div>
@@ -157,12 +161,12 @@
             <span class="text-neutral-700"><%= event.start_date %><%= " – #{event.end_date}" if event.end_date %> · <%= event.end_date ? timeline_span(event.start_date, event.end_date) : "one day" %></span>
             <span class="flex flex-wrap gap-1.5">
               <% event.characters.each do |character| %>
-                <span class="bb-cmp-person <%= lane_class[character] %>"><%= short[character] %><%= ", age #{AgeCalculator.range(character.birth_date, event.start_date, event.end_date)}" unless event.birth %></span>
+                <span class="bb-cmp-person <%= lane_class[character] %>"><%= short[character] %><%= ", age #{character.age_during(event.start_date, event.end_date)}" unless event.milestone == :birth %></span>
               <% end %>
             </span>
-            <span class="text-neutral-600">Also there: <%= event.others.any? ? event.others.join(", ") : "nobody else" %></span>
-            <% unless event.birth %>
-              <%= link_to "Edit event", edit_event_path(event.id), class: "bb-link text-sm" %>
+            <% unless event.milestone %>
+              <span class="text-neutral-600">Also there: <%= event.others.any? ? event.others.join(", ") : "nobody else" %></span>
+              <%= link_to "Edit event", edit_event_path(event.id, return_to: request.fullpath), class: "bb-link text-sm" %>
             <% end %>
           </div>
         </template>

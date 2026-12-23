@@ -7,7 +7,11 @@ module BlackbookMcp
 
     def self.date = { type: "string", pattern: '^\d{4}-\d{2}-\d{2}$' }
     def self.optional_date = { type: %w[string null], pattern: '^\d{4}-\d{2}-\d{2}$' }
-    def self.ids = { type: "array", items: { type: "integer", minimum: 1 }, minItems: 1, maxItems: 50 }
+
+    def self.ids
+      { type: "array", items: { type: "integer", minimum: 1 }, minItems: 1,
+        maxItems: TimelineComparison::MAX_CHARACTERS }
+    end
 
     # Events that share a day with the period; either end may be open.
     def self.within(scope, from, to)
@@ -37,21 +41,25 @@ module BlackbookMcp
       Present.timeline(character, character.events.chronological)
     end
 
-    tool("compare_characters", :read, "Compare characters of one universe: each one's events with ages, and where " \
-                                      "events of different characters overlap, with everyone's ages. Optionally " \
-                                      "only events within a period",
+    tool("compare_characters", :read, "Compare characters of one universe: each one's events with ages; the events " \
+                                      "they share; and overlaps, which are pairs of events with different " \
+                                      "characters that share at least a day, one-day events included. With " \
+                                      "everyone's ages. Optionally only events within a period",
          { character_ids: ids, from: date, to: date }, required: [:character_ids]) do |input, access|
       characters = access.dated_characters(input[:character_ids])
       universe = characters.first.universe
       comparison = TimelineComparison.new(universe:, characters:)
-      overlaps = comparison.overlaps.select { |overlap| overlap_in?(overlap, input[:from], input[:to]) }
+      shared, overlaps = [comparison.shared, comparison.overlaps].map do |list|
+        list.select { |overlap| overlap_in?(overlap, input[:from], input[:to]) }
+            .map { |overlap| Present.overlap(overlap) }
+      end
       { universe_id: universe.id, current_day: universe.current_day,
         characters: characters.map do |character|
           events = within(character.events.chronological, input[:from], input[:to])
           character.slice(:id, :name, :birth_date, :death_date).symbolize_keys
                    .merge(events: events.map { |event| Present.event_for(event, character) })
         end,
-        overlaps: overlaps.map { |overlap| Present.overlap(overlap) } }
+        shared:, overlaps: }
     end
 
     tool("list_events", :read, "List a universe's events in date order, optionally with a character, with part " \
@@ -64,7 +72,7 @@ module BlackbookMcp
         character = universe.characters.find_by(id: input[:character_id]) || raise(Refused, "Character not found")
         scope = scope.with_character(character)
       end
-      scope = scope.where("events.name ILIKE ?", "%#{Event.sanitize_sql_like(input[:name])}%") if input[:name]
+      scope = scope.named(input[:name]) if input[:name]
       scope = scope.where("events.start_date > ?", input[:start_after]) if input[:start_after]
       scope = scope.where(events: { start_date: ...input[:start_before] }) if input[:start_before]
       Page.of(scope, input) { |list| list.map { |event| Present.event(event) } }

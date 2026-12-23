@@ -41,17 +41,17 @@ module BlackbookMcp
     # An event with its characters and their ages during it.
     def event(record)
       characters = record.characters.sort_by(&:name).map do |character|
-        age = AgeCalculator.range(character.birth_date, record.start_date, record.end_date) if character.birth_date
-        { id: character.id, name: character.name, age: age }
+        { id: character.id, name: character.name, age: character.age_during(record.start_date, record.end_date) }
       end
       record.slice(:id, :universe_id, :name, :start_date, :end_date).symbolize_keys.merge(characters:)
     end
 
-    # A character's dates, age on the Current Day, and events with ages.
+    # A character's dates, age on the Current Day, and events with ages. Without a birth date there is no age.
     def timeline(character, events)
-      age = AgeCalculator.on(character.birth_date, character.universe.current_day, character.death_date)
+      current_day = character.universe.current_day
+      age = AgeCalculator.on(character.birth_date, current_day, character.death_date) if character.birth_date
       character.slice(:id, :name, :universe_id, :birth_date, :death_date).symbolize_keys.merge(
-        current_day: character.universe.current_day, age: age.years, deceased: age.deceased,
+        current_day:, age: age&.years, deceased: age&.deceased,
         events: events.map { |event| event_for(event, character) }
       )
     end
@@ -64,7 +64,7 @@ module BlackbookMcp
     # An event in one character's timeline, with that character's age.
     def event_for(record, character)
       record.slice(:id, :name, :start_date, :end_date).symbolize_keys
-            .merge(age: AgeCalculator.range(character.birth_date, record.start_date, record.end_date))
+            .merge(age: character.age_during(record.start_date, record.end_date))
     end
 
     def trait(record)

@@ -1,5 +1,5 @@
 <%# Where a Timeline page sits. Locals: universe, here (the page's own name). %>
-<nav aria-label="Breadcrumb" class="text-sm text-neutral-600">
+<nav aria-label="Breadcrumb" class="mb-2 text-sm text-neutral-600">
   <%= link_to universe.name, universe_path(universe), class: "hover:underline" %> ›
   <%= link_to "Timeline", universe_events_path(universe), class: "hover:underline" %> › <%= here %>
 </nav>

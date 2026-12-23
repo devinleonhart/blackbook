@@ -38,6 +38,13 @@ RSpec.describe "MCP timeline tools", type: :request do
       )
     end
 
+    it "gives a timeline without an age to someone without a birth date" do
+      undated = create(:character, universe:, name: "Squire")
+
+      expect(read("get_timeline", { character_id: undated.id }))
+        .to include("birth_date" => nil, "age" => nil, "deceased" => nil, "events" => [])
+    end
+
     it "compares characters, with their overlaps and ages" do
       result = read("compare_characters", { character_ids: [max.id, sophie.id] })
 
@@ -49,6 +56,16 @@ RSpec.describe "MCP timeline tools", type: :request do
                                            "start_date" => "2294-06-10", "end_date" => "2296-07-12",
                                            "ages" => { "Max" => "18–20", "Sophie" => "18–20" } }
                                        ])
+    end
+
+    it "gives the events that compared characters share, within the period" do
+      ids = [max.id, rowan.id]
+      ages = { "Max" => "10", "Rowan" => "20" }
+
+      expect(read("compare_characters", { character_ids: ids, to: "2290-01-01" })["shared"])
+        .to eq([{ "events" => [{ "id" => meeting.id, "name" => "Meeting" }],
+                  "start_date" => "2285-10-04", "end_date" => "2285-10-04", "ages" => ages }])
+      expect(read("compare_characters", { character_ids: ids })["shared"].size).to eq(2)
     end
 
     it "compares over a period" do
@@ -98,6 +115,12 @@ RSpec.describe "MCP timeline tools", type: :request do
     it "refuses a death before the birth" do
       expect(tool_error("set_character_dates", { id: sophie.id, birth_date: "2275-11-19", death_date: "2270-01-01" },
                         token: writer)).to eq("Death date can't be before the birth date")
+    end
+
+    it "refuses dates that contradict the character's events" do
+      expect(tool_error("set_character_dates", { id: sophie.id, birth_date: nil }, token: writer))
+        .to eq("Birth date is needed by events: Sophie's quest")
+      expect(sophie.reload.birth_date).to eq("2275-11-19")
     end
 
     it "creates, changes and deletes an event" do

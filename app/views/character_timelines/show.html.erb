@@ -13,16 +13,16 @@
 
     <div class="bb-card bb-card--panel mt-6">
       <h2 class="bb-section-heading">Dates</h2>
-      <% if @character.errors.any? %>
+      <% if @edited.errors.any? %>
         <div class="bb-alert bb-alert-error mb-4">
           <ul>
-            <% @character.errors.full_messages.each do |message| %>
+            <% @edited.errors.full_messages.each do |message| %>
               <li><%= message %></li>
             <% end %>
           </ul>
         </div>
       <% end %>
-      <%= form_with model: @character, url: universe_character_timeline_path(@universe, @character), method: :patch do |form| %>
+      <%= form_with model: @edited, url: universe_character_timeline_path(@universe, @character), method: :patch do |form| %>
         <div class="grid grid-cols-1 sm:grid-cols-[1fr_1fr_auto] gap-4 items-end">
           <div>
             <%= form.label :birth_date, "Born", class: "bb-label" %>

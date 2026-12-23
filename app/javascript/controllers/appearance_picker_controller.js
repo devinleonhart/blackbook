@@ -9,6 +9,7 @@ export default class extends Controller {
   connect() {
     this.selected = new Set()
     this.activeIndex = -1
+    this.describeInput()
     this.optionTargets
       .filter((o) => o.dataset.selected === "true")
       .forEach((o) => this.addToken(o.dataset.characterId, o.dataset.name, { focus: false }))
@@ -45,6 +46,9 @@ export default class extends Controller {
         if (open && row) {
           event.preventDefault()
           this.addToken(row.dataset.characterId, row.dataset.name)
+        } else if (event.key === "Enter" && this.inputTarget.value.trim() !== "") {
+          // A name that matches nobody must not be dropped by submitting the form.
+          event.preventDefault()
         }
         break
       }
@@ -75,6 +79,15 @@ export default class extends Controller {
 
   // --- internals ---
 
+  // The input is a combobox over the list of suggestions, for screen readers.
+  describeInput() {
+    if (!this.suggestionsTarget.id) this.suggestionsTarget.id = `suggestions-${crypto.getRandomValues(new Uint32Array(1))[0]}`
+    this.inputTarget.setAttribute("role", "combobox")
+    this.inputTarget.setAttribute("aria-autocomplete", "list")
+    this.inputTarget.setAttribute("aria-controls", this.suggestionsTarget.id)
+    this.inputTarget.setAttribute("aria-expanded", "false")
+  }
+
   availableOptions() {
     return this.optionTargets.filter((o) => !this.selected.has(o.dataset.characterId))
   }
@@ -94,13 +107,21 @@ export default class extends Controller {
       .slice(0, 8)
 
     if (matches.length === 0) {
-      this.closeSuggestions()
+      const none = document.createElement("p")
+      none.className = "bb-token-none"
+      none.setAttribute("role", "status")
+      none.textContent = "No character to add by that name"
+      this.suggestionsTarget.appendChild(none)
+      this.suggestionsTarget.classList.remove("hidden")
+      this.highlight()
       return
     }
 
-    matches.forEach((o) => {
+    matches.forEach((o, i) => {
       const btn = document.createElement("button")
       btn.type = "button"
+      btn.id = `${this.suggestionsTarget.id}-${i}`
+      btn.tabIndex = -1
       btn.className = "bb-token-suggestion"
       btn.setAttribute("role", "option")
       btn.textContent = o.dataset.name
@@ -125,9 +146,19 @@ export default class extends Controller {
   }
 
   highlight() {
-    this.currentRows().forEach((row, i) => {
+    const rows = this.currentRows()
+    rows.forEach((row, i) => {
       row.classList.toggle("bb-token-suggestion--active", i === this.activeIndex)
+      row.setAttribute("aria-selected", i === this.activeIndex)
     })
+    const active = rows[this.activeIndex]
+    this.inputTarget.setAttribute("aria-expanded", rows.length > 0)
+    if (active) {
+      this.inputTarget.setAttribute("aria-activedescendant", active.id)
+      active.scrollIntoView({ block: "nearest" })
+    } else {
+      this.inputTarget.removeAttribute("aria-activedescendant")
+    }
   }
 
   addToken(id, name, { focus = true } = {}) {
@@ -180,6 +211,7 @@ export default class extends Controller {
     this.suggestionsTarget.classList.add("hidden")
     this.suggestionsTarget.innerHTML = ""
     this.activeIndex = -1
+    this.highlight()
   }
 
   renderSubmit() {

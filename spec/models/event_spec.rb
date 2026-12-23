@@ -77,6 +77,14 @@ RSpec.describe Event, type: :model do
     expect(record.errors[:universe]).to include("needs the timeline")
   end
 
+  it "is found by part of its name" do
+    record = event(name: "100% Quest")
+    record.save!
+
+    expect(described_class.named("0% q")).to contain_exactly(record)
+    expect(described_class.named("0_ q")).to be_empty
+  end
+
   describe "the alive rule" do
     it "refuses a character born after the event ends" do
       unborn = create(:character, universe:, name: "Sophie Cruz", birth_date: "2280-01-01")
@@ -142,7 +150,7 @@ RSpec.describe Event, type: :model do
     it "does not recheck when neither the dates nor the characters change" do
       record = event(characters: [max])
       record.save!
-      max.update!(birth_date: "2299-01-01")
+      max.update_columns(birth_date: "2299-01-01") # rubocop:disable Rails/SkipsModelValidations
 
       expect(record.reload.update(name: "Renamed quest")).to be(true)
     end

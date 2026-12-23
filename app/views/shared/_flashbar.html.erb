@@ -1,4 +1,5 @@
-<% flash.each do |type, message| %>
+<%# `event_id` marks a row on the page, and is not a message. %>
+<% flash.to_h.except("event_id").each do |type, message| %>
   <% variant =
     case type.to_s
     when "notice" then "bb-alert-info"

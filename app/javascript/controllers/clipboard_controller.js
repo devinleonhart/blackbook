@@ -4,10 +4,23 @@ import { Controller } from "@hotwired/stimulus"
 export default class extends Controller {
   static targets = ["source", "button"]
 
+  connect() {
+    this.label = this.buttonTarget.textContent
+  }
+
   async copy() {
-    await navigator.clipboard.writeText(this.sourceTarget.textContent)
-    const label = this.buttonTarget.textContent
-    this.buttonTarget.textContent = "Copied"
-    setTimeout(() => { this.buttonTarget.textContent = label }, 1500)
+    try {
+      await navigator.clipboard.writeText(this.sourceTarget.textContent)
+      this.say("Copied")
+    } catch {
+      // Refused by the browser, or not a secure page, where there is no clipboard.
+      this.say("Copy failed")
+    }
+  }
+
+  say(message) {
+    this.buttonTarget.textContent = message
+    clearTimeout(this.timer)
+    this.timer = setTimeout(() => { this.buttonTarget.textContent = this.label }, 1500)
   }
 }
