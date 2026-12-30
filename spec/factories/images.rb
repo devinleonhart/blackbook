@@ -22,7 +22,8 @@ FactoryBot.define do
     universe
 
     after(:build) do |image|
-      file_path = Rails.root.join("spec/fixtures/files/test_image.jpg")
+      # file_fixture is not available inside a factory.
+      file_path = Rails.root.join("spec/fixtures/files/test_image.jpg") # rubocop:disable RSpecRails/FileFixture
       image.image_file.attach(
         io: File.open(file_path),
         filename: "test_image.jpg",

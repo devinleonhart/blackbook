@@ -5,7 +5,7 @@ require "rails_helper"
 RSpec.describe "Images#create", type: :request do
   let(:user) { create(:user) }
   let(:universe) { create(:universe, owner: user) }
-  let(:file_path) { Rails.root.join("spec/fixtures/files/test_image.jpg") }
+  let(:file_path) { file_fixture("test_image.jpg") }
 
   before { sign_in(user) }
 

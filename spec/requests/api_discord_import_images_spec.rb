@@ -4,7 +4,7 @@ require "rails_helper"
 
 RSpec.describe "Api::DiscordImports::Images", type: :request do
   let(:headers) { { "ACCEPT" => "application/json" } }
-  let(:upload) { Rack::Test::UploadedFile.new(Rails.root.join("spec/fixtures/files/test_image.jpg"), "image/jpeg") }
+  let(:upload) { Rack::Test::UploadedFile.new(file_fixture("test_image.jpg"), "image/jpeg") }
 
   def with_env(key, value)
     old = ENV.fetch(key, nil)
