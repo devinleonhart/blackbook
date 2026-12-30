@@ -5,7 +5,7 @@ require "rails_helper"
 RSpec.describe "Images authorization", type: :request do
   let(:universe) { create(:universe, owner: create(:user)) }
   let(:stranger) { create(:user) }
-  let(:upload) { Rack::Test::UploadedFile.new(Rails.root.join("spec/fixtures/files/test_image.jpg"), "image/jpeg") }
+  let(:upload) { Rack::Test::UploadedFile.new(file_fixture("test_image.jpg"), "image/jpeg") }
 
   before { sign_in(stranger) }
 

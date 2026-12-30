@@ -10,8 +10,10 @@ RSpec.describe "Character page queries", type: :request do
   before { sign_in owner }
 
   # After a first request, so that loading the signed-in user from the session is counted every time.
+  # The query cache outlives a request in a spec, and a cached query is not counted.
   def queries_for_page
     get character_path(character)
+    ActiveRecord::Base.clear_query_caches_for_current_thread
     count = 0
     counter = lambda do |*, payload|
       count += 1 unless payload[:name].in?(%w[SCHEMA TRANSACTION]) || payload[:cached]
